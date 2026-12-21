@@ -1,0 +1,2 @@
+@model IEnumerable<NewsItem>
+@{ ViewData["Title"] = "News"; }<h1>News</h1>@if (!Model.Any()) { <p>No news has been published yet.</p> } else { foreach (var item in Model) { <article class="mb-4"><h2 class="h4">@item.Title</h2><p class="text-muted">@item.PublishedAt.ToLocalTime().ToString("d MMMM yyyy")</p><p>@item.Body</p></article> } }

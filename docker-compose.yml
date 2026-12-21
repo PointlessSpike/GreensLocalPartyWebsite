@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - party-data:/app/data
+      - party-storage:/app/storage
+    restart: unless-stopped
+    expose:
+      - "8080"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PARTY_HOST: ${PARTY_HOST:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+volumes:
+  party-data:
+  party-storage:
+  caddy-data:
+  caddy-config:
