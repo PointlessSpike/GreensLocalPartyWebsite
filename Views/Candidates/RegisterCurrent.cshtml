@@ -1,0 +1,168 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+
+@{
+    var currentElection = (GreensLocalPartyWebsite.Models.Election)ViewBag.CurrentElection;
+    ViewData["Title"] = $"Add Your Details — {currentElection.Name}";
+}
+
+<h1>Add Your Details</h1>
+<p class="lead">
+    You've already been confirmed as a Green Party candidate for the @currentElection.Name.
+    This form lets you add the information that will appear on our website so voters can learn about you.
+</p>
+<p class="text-muted">
+    Your name, email address, phone number, and home ward are required. All other fields are optional.
+    You don't need to create an account. If you'd like to update your details later, contact us and we can make changes for you.
+</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="RegisterCurrent" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="ElectionId" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label fw-bold"></label>
+                <input asp-for="Name" class="form-control" placeholder="Your full name as it should appear on the website" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="HomeWard" class="control-label fw-bold"></label>
+                <select asp-for="HomeWard" class="form-select" required>
+                    <option value="">-- Select a ward --</option>
+                    <option>Bletchley Park &amp; Fenny Stratford</option>
+                    <option>Bletchley South</option>
+                    <option>Bletchley West</option>
+                    <option>Bradwell</option>
+                    <option>Broughton &amp; Moulsoe</option>
+                    <option>Campbell Park &amp; Willen</option>
+                    <option>Central Milton Keynes</option>
+                    <option>Danesborough</option>
+                    <option>Furzton</option>
+                    <option>Great Linford</option>
+                    <option>Hanslope</option>
+                    <option>New Bradwell</option>
+                    <option>Newport Pagnell</option>
+                    <option>Olney &amp; Rural</option>
+                    <option>Ouzel Valley</option>
+                    <option>Stony Stratford</option>
+                    <option>Tattenhoe</option>
+                    <option>Walton</option>
+                    <option>Watling</option>
+                    <option>Wolverton</option>
+                    <option>Woughton &amp; Fishermead</option>
+                </select>
+                <span asp-validation-for="HomeWard" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Phone" class="control-label fw-bold"></label>
+                <input asp-for="Phone" class="form-control" type="tel" required />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PhotoFile" class="control-label fw-bold">Photo</label>
+                <input type="file" asp-for="PhotoFile" class="form-control" accept="image/*" />
+                <div class="form-text">A clear, recent photo works best. Any common image format is fine.</div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Bio" class="control-label fw-bold">About You</label>
+                <textarea id="bioEditor" class="form-control" style="min-height:150px;"></textarea>
+                <input type="hidden" id="Bio" name="Bio" />
+                <div class="form-text">A short introduction — who you are, your background, your connection to your ward.</div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CampaignPriorities" class="control-label fw-bold">Campaign Priorities</label>
+                <textarea id="prioritiesEditor" class="form-control" style="min-height:120px;"></textarea>
+                <input type="hidden" id="CampaignPriorities" name="CampaignPriorities" />
+                <div class="form-text">The local issues you care most about and would focus on if elected.</div>
+            </div>
+
+            <hr />
+            <h6 class="fw-bold">Contact &amp; Social Media</h6>
+            <p class="text-muted small">Your email address is required. Add any other ways you'd like voters to get in touch or follow you.</p>
+
+            <div class="form-group mb-2">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" type="email" required />
+                <div class="form-text">This stays private and is used by the public contact form on your profile page.</div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-2">
+                <input asp-for="AllowMembersToViewEmail" class="form-check-input" />
+                <label asp-for="AllowMembersToViewEmail" class="form-check-label"></label>
+            </div>
+            <div class="form-check mb-2">
+                <input asp-for="AllowMembersToViewPhone" class="form-check-input" />
+                <label asp-for="AllowMembersToViewPhone" class="form-check-label"></label>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Bluesky" class="control-label"></label>
+                <input asp-for="Bluesky" class="form-control" placeholder="handle (e.g. yourname.bsky.social)" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Mastodon" class="control-label"></label>
+                <input asp-for="Mastodon" class="form-control" placeholder="full profile URL (e.g. https://mastodon.social/&#64;yourname)" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Instagram" class="control-label"></label>
+                <input asp-for="Instagram" class="form-control" placeholder="e.g. yourname" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Facebook" class="control-label"></label>
+                <input asp-for="Facebook" class="form-control" placeholder="profile name or full URL" />
+            </div>
+
+            <div class="form-group mt-3">
+                <button type="submit" class="btn btn-success btn-lg">Submit</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4 d-none d-md-block">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">What will be shown on the website</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item">✓ Your name</li>
+                <li class="list-group-item">✓ Your ward (assigned by the party)</li>
+                <li class="list-group-item">✓ Your photo</li>
+                <li class="list-group-item">✓ About you</li>
+                <li class="list-group-item">✓ Campaign priorities</li>
+                <li class="list-group-item">✓ Email (only if you tick "Show publicly")</li>
+                <li class="list-group-item">✓ Social media links</li>
+                <li class="list-group-item">✓ Internal contact access can be shared with members or kept to the selection team</li>
+            </ul>
+        </div>
+        <div class="card border-0 bg-light">
+            <div class="card-body small text-muted">
+                <strong>Questions?</strong> Contact us at
+                <a href="mailto:info@mkgreens.org.uk">info@mkgreens.org.uk</a>
+                and we can help fill this in for you, or update your details at any time.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#bioEditor').trumbowyg({ resetCss: true });
+            $('#prioritiesEditor').trumbowyg({ resetCss: true });
+
+            $('form').submit(function () {
+                $('#Bio').val($('#bioEditor').trumbowyg('html'));
+                $('#CampaignPriorities').val($('#prioritiesEditor').trumbowyg('html'));
+            });
+        });
+    </script>
+}

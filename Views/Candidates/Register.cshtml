@@ -1,0 +1,296 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+
+@{
+    var partyName = Configuration["Party:Name"] ?? "Green Party";
+    var partyShortName = Configuration["Party:ShortName"] ?? partyName;
+    ViewData["Title"] = "Stand as a Candidate";
+}
+
+<h1>Stand as a Candidate</h1>
+
+<div class="row" style="margin-bottom: 30px;">
+    <div class="col-md-8">
+        <h4>What does standing as a candidate mean?</h4>
+        <p>
+            By registering as a candidate with @partyShortName, you are expressing your interest in standing for election
+            on behalf of @partyName. This is an important and valued commitment — candidates are
+            the public face of our party in their ward.
+        </p>
+        <h5>What we'll ask of you</h5>
+        <p>
+            The main requirement is that you sign the official nomination forms to appear on the ballot. That's it —
+            simply having a Green candidate on the ballot gives residents in your ward the option to vote Green, which
+            helps grow our presence across the local area.
+        </p>
+        <p>
+            The extent of campaigning support the party can provide will depend on local prioritisation, because our
+            limited resources need to be focused on the areas where we believe we have the best chance of success.
+            Candidates can still do their own campaigning using party-approved messaging.
+        </p>
+        <h5>If elected</h5>
+        <p>
+            If you are elected as a councillor, the main commitment is attending Full Council meetings, which are held
+            around 9 times per year. Other local Green councillors can cover most other council duties on your behalf,
+            so the day-to-day burden is manageable.
+        </p>
+        <p>
+            You wouldn't be on your own — the Green Party provides guidance and resources for new councillors both
+            locally and through the <a href="https://agc.greenparty.org.uk/" target="_blank">Association of Green Councillors</a>,
+            which supports elected Greens across the country.
+        </p>
+        <p>
+            The council pays an allowance to all councillors. A Green councillor is expected (although not strictly required)
+            to contribute 5% of their allowance to the local party, and 2.5% to the regional party. It's a small proportion
+            of the allowance but means a lot to us!
+        </p>
+        <h5>Which ward will I stand in?</h5>
+        <p>
+            We prefer to stand candidates in the ward they live in, but you can stand anywhere in the local area.
+            If we have too many candidates in one ward and not enough in another, we may ask whether you'd be willing
+            to stand elsewhere. The Candidate Selection Team will discuss this with you before any ward is confirmed.
+        </p>
+        <h5>Am I eligible?</h5>
+        <p>To stand as a local councillor in England you must:</p>
+        <ul>
+            <li>Be at least 18 years old</li>
+            <li>Be a British citizen, eligible Commonwealth citizen, Irish citizen, or qualifying EU citizen</li>
+            <li>Meet at least one of: be a registered elector in the relevant local authority area; have lived in the
+                area for the past 12 months; have your main place of work in the area; or own/rent land or premises
+                in the area</li>
+        </ul>
+        <p>You cannot stand if you:</p>
+        <ul>
+            <li>Are employed by the relevant local authority, or hold a politically restricted post at any local authority</li>
+            <li>Are subject to bankruptcy restrictions</li>
+            <li>Have served a prison sentence of 3 months or more in the last 5 years</li>
+            <li>Have been disqualified under election law (e.g. for corrupt or illegal practices)</li>
+            <li>Are subject to a sexual offences notification requirement or order</li>
+        </ul>
+        <div class="alert alert-info">
+            <strong>Not able to take up the seat if elected?</strong> That's absolutely fine — you can still stand.
+            Standing in your ward raises the Green vote share, builds the party's local presence, and gives residents
+            a choice. Please tick the box in the form below so we can take that into account when selecting your ward.
+        </div>
+        <h5>What happens next?</h5>
+        <p>
+            Once you submit this form, the Candidate Selection Team will review your candidacy and select your ward. If we have enough candidates, we may keep you in reserve.
+            We'll be in touch using the contact details you provide below.
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span>You'll also be able to edit your bio, campaign priorities, and contact details at any time from your account.</span>
+            }
+        </p>
+    </div>
+</div>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Register" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group" data-home-ward-lookup>
+                <label class="control-label">Find your Home Ward from your postcode</label>
+                <div class="input-group mb-2">
+                    <input type="text" class="form-control" data-home-ward-postcode placeholder="e.g. MK9 3HQ" autocomplete="postal-code" />
+                    <button type="button" class="btn btn-outline-secondary" data-home-ward-lookup-button>Look up</button>
+                </div>
+                <div class="form-text mb-2" data-home-ward-lookup-result>Enter a postcode to fill the Home Ward field automatically.</div>
+
+                <label asp-for="HomeWard" class="control-label"></label>
+                <select asp-for="HomeWard" class="form-control" data-home-ward-select required>
+                    <option value="">-- Select a ward --</option>
+                    <option>Bletchley Park &amp; Fenny Stratford</option>
+                    <option>Bletchley South</option>
+                    <option>Bletchley West</option>
+                    <option>Bradwell</option>
+                    <option>Broughton &amp; Moulsoe</option>
+                    <option>Campbell Park &amp; Willen</option>
+                    <option>Central Milton Keynes</option>
+                    <option>Danesborough</option>
+                    <option>Furzton</option>
+                    <option>Great Linford</option>
+                    <option>Hanslope</option>
+                    <option>New Bradwell</option>
+                    <option>Newport Pagnell</option>
+                    <option>Olney &amp; Rural</option>
+                    <option>Ouzel Valley</option>
+                    <option>Stony Stratford</option>
+                    <option>Tattenhoe</option>
+                    <option>Walton</option>
+                    <option>Watling</option>
+                    <option>Wolverton</option>
+                    <option>Woughton &amp; Fishermead</option>
+                </select>
+                <span asp-validation-for="HomeWard" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Phone" class="control-label"></label>
+                <input asp-for="Phone" class="form-control" type="tel" required />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ElectionId" class="control-label">Election</label>
+                <select asp-for="ElectionId" asp-items="ViewBag.ElectionId" class="form-select">
+                    <option value="">Select election...</option>
+                </select>
+                <span asp-validation-for="ElectionId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhotoFile" class="control-label">Photo</label>
+                <input type="file" asp-for="PhotoFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" type="email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bluesky" class="control-label"></label>
+                <input asp-for="Bluesky" class="form-control" placeholder="handle (e.g. yourname.bsky.social)" />
+                <span asp-validation-for="Bluesky" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Mastodon" class="control-label"></label>
+                <input asp-for="Mastodon" class="form-control" placeholder="full profile URL (e.g. https://mastodon.social/&#64;yourname)" />
+                <span asp-validation-for="Mastodon" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Instagram" class="control-label"></label>
+                <input asp-for="Instagram" class="form-control" placeholder="e.g. yourname" />
+                <span asp-validation-for="Instagram" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Facebook" class="control-label"></label>
+                <input asp-for="Facebook" class="form-control" placeholder="profile name or full URL" />
+                <span asp-validation-for="Facebook" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bio" class="control-label"></label>
+                <div class="edit-textarea">
+                    <textarea id="bioEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="Bio" name="Bio" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CampaignPriorities" class="control-label"></label>
+                <div class="edit-textarea">
+                    <textarea id="prioritiesEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="CampaignPriorities" name="CampaignPriorities" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ReasonForStanding" class="control-label"></label>
+                <textarea asp-for="ReasonForStanding" class="form-control" rows="4" required></textarea>
+                <span asp-validation-for="ReasonForStanding" class="text-danger"></span>
+                <p class="text-muted small mb-0">This is only for the candidate selection team and will not appear on the public website.</p>
+            </div>
+
+            <hr />
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="CannotServeAsCouncillor" class="form-check-input" />
+                    <label asp-for="CannotServeAsCouncillor" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="WardFlexibility" class="control-label"></label>
+                <textarea asp-for="WardFlexibility" class="form-control" rows="3" required></textarea>
+                <span asp-validation-for="WardFlexibility" class="text-danger"></span>
+                <p class="text-muted small mb-0">Let us know if there are wards or areas where you could stand instead of your home ward.</p>
+            </div>
+
+            <hr />
+            <h5>Privacy Settings</h5>
+            <p class="text-muted small">Choose what contact information is visible to the public on your profile. Your email address stays private and is used by the website contact form.</p>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="ShowPhone" class="form-check-input" />
+                    <label asp-for="ShowPhone" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="AllowMembersToViewEmail" class="form-check-input" />
+                    <label asp-for="AllowMembersToViewEmail" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="AllowMembersToViewPhone" class="form-check-input" />
+                    <label asp-for="AllowMembersToViewPhone" class="form-check-label"></label>
+                </div>
+            </div>
+            <hr />
+            <h5>Eligibility confirmation</h5>
+            <p class="text-muted small">
+                Confirm that you meet the requirements below. We will collect the statutory home and qualifying-address details
+                privately later, when preparing nomination paperwork.
+            </p>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="EligibilityAgeConfirmed" class="form-check-input" required />
+                    <label asp-for="EligibilityAgeConfirmed" class="form-check-label">I am at least 18 years old</label>
+                    <span asp-validation-for="EligibilityAgeConfirmed" class="text-danger d-block"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="EligibilityNationalityConfirmed" class="form-check-input" required />
+                    <label asp-for="EligibilityNationalityConfirmed" class="form-check-label">I am a British, Irish, eligible Commonwealth, or qualifying EU citizen</label>
+                    <span asp-validation-for="EligibilityNationalityConfirmed" class="text-danger d-block"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="EligibilityConnectionConfirmed" class="form-check-input" required />
+                    <label asp-for="EligibilityConnectionConfirmed" class="form-check-label">I meet at least one local connection criterion</label>
+                    <span asp-validation-for="EligibilityConnectionConfirmed" class="text-danger d-block"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="EligibilityDisqualificationConfirmed" class="form-check-input" required />
+                    <label asp-for="EligibilityDisqualificationConfirmed" class="form-check-label">I am not disqualified from standing — I am not employed by the relevant local authority, subject to bankruptcy restrictions, subject to a sexual offences order, or disqualified under election law, and I have not served a prison sentence of 3 months or more in the last 5 years</label>
+                    <span asp-validation-for="EligibilityDisqualificationConfirmed" class="text-danger d-block"></span>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="submit" value="Submit" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/home-ward-postcode-lookup.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            $('#bioEditor').trumbowyg();
+            $('#prioritiesEditor').trumbowyg();
+
+            $('form').submit(function () {
+                $('#Bio').val($('#bioEditor').trumbowyg('html'));
+                $('#CampaignPriorities').val($('#prioritiesEditor').trumbowyg('html'));
+            });
+        });
+    </script>
+}

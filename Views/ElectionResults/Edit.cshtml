@@ -1,0 +1,66 @@
+@model GreensLocalPartyWebsite.Models.ElectionResult
+
+@{
+    ViewData["Title"] = "Edit Election Result";
+}
+
+<h1>Edit Election Result</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ID" />
+
+            <div class="form-group">
+                <label asp-for="CandidateId" class="control-label">Candidate</label>
+                <select asp-for="CandidateId" class="form-control" asp-items="ViewBag.CandidateId"></select>
+                <span asp-validation-for="CandidateId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ElectionId" class="control-label"></label>
+                <select asp-for="ElectionId" class="form-control" asp-items="ViewBag.ElectionId">
+                    <option value="">Select election...</option>
+                </select>
+                <span asp-validation-for="ElectionId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ElectionYear" class="control-label"></label>
+                <input asp-for="ElectionYear" class="form-control" />
+                <span asp-validation-for="ElectionYear" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Ward" class="control-label"></label>
+                <input asp-for="Ward" class="form-control" />
+                <span asp-validation-for="Ward" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Position" class="control-label"></label>
+                <input asp-for="Position" class="form-control" />
+                <span asp-validation-for="Position" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="VotesReceived" class="control-label"></label>
+                <input asp-for="VotesReceived" class="form-control" />
+                <span asp-validation-for="VotesReceived" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TotalVotesCast" class="control-label"></label>
+                <input asp-for="TotalVotesCast" class="form-control" />
+                <span asp-validation-for="TotalVotesCast" class="text-danger"></span>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a class="btn btn-secondary" asp-controller="Candidates" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

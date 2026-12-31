@@ -1,0 +1,185 @@
+@model GreensLocalPartyWebsite.Models.CandidateNominationOrganiserDetails
+
+@{
+    var candidate = (GreensLocalPartyWebsite.Models.Candidate)ViewBag.Candidate;
+    var centralDetails = ViewBag.CentralDetails as GreensLocalPartyWebsite.Models.NominationCentralDetails;
+    ViewData["Title"] = $"Organiser Details — {candidate.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Organiser nomination details</h1>
+        <p class="text-muted mb-0">@candidate.Name</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="NominationCentralDetails" asp-action="Edit">Central details</a>
+        <a class="btn btn-secondary" asp-controller="NominationDetails" asp-action="Review" asp-route-candidateId="@candidate.ID">Back to review</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<div class="alert alert-warning">
+    This information is restricted to the candidate selection team. It prepares the paperwork but does not replace verification against the current electoral register or original ink signatures.
+</div>
+<div class="alert alert-info">
+<strong>Election:</strong> @(candidate.Election?.Name ?? "Not assigned")
+@if (candidate.Election is not null)
+{
+    <span> (@(candidate.Election.PollingDay.ToString("dd/MM/yyyy")))</span>
+}
+.
+Change it on the candidate record if needed.
+</div>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input asp-for="CandidateId" type="hidden" />
+
+    <h2 class="h4">Candidate-specific election and party details</h2>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ElectoralArea" class="form-label"></label>
+            <select asp-for="ElectoralArea" asp-items="ViewBag.WardOptions" class="form-select">
+                <option value="">Select ward...</option>
+            </select>
+            <span asp-validation-for="ElectoralArea" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="PartyDescription" class="form-label"></label>
+            <input asp-for="PartyDescription" class="form-control" placeholder="e.g. Green Party" />
+            <div class="form-text">Set this separately for this candidate. Use the exact registered description or party name authorised by the party Nominating Officer.</div>
+            <span asp-validation-for="PartyDescription" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="CertificateOfAuthorisationReceived" class="form-check-input" />
+        <label asp-for="CertificateOfAuthorisationReceived" class="form-check-label"></label>
+        <div class="form-text">The original certificate must be signed by the Nominating Officer or an authorised person. Do not generate their signature in the app.</div>
+    </div>
+    <h2 class="h4 mt-4">Proposer and seconder</h2>
+    <p class="text-muted">Enter details for either person when available. Their electoral number is made up of polling district and elector number; they must sign the final printed nomination paper in ink.</p>
+    <div class="card mb-3"><div class="card-body">
+        <h3 class="h5">Proposer</h3>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="ProposerName" class="form-label"></label>
+                <input asp-for="ProposerName" class="form-control" />
+                <span asp-validation-for="ProposerName" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProposerPollingDistrict" class="form-label"></label>
+                <input asp-for="ProposerPollingDistrict" class="form-control" />
+                <span asp-validation-for="ProposerPollingDistrict" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProposerElectorNumber" class="form-label"></label>
+                <input asp-for="ProposerElectorNumber" class="form-control" />
+                <span asp-validation-for="ProposerElectorNumber" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-check">
+            <input asp-for="ProposerVerified" class="form-check-input" />
+            <label asp-for="ProposerVerified" class="form-check-label"></label>
+            <span asp-validation-for="ProposerVerified" class="text-danger d-block"></span>
+        </div>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <h3 class="h5">Seconder</h3>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="SeconderName" class="form-label"></label>
+                <input asp-for="SeconderName" class="form-control" />
+                <span asp-validation-for="SeconderName" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="SeconderPollingDistrict" class="form-label"></label>
+                <input asp-for="SeconderPollingDistrict" class="form-control" />
+                <span asp-validation-for="SeconderPollingDistrict" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="SeconderElectorNumber" class="form-label"></label>
+                <input asp-for="SeconderElectorNumber" class="form-control" />
+                <span asp-validation-for="SeconderElectorNumber" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-check">
+            <input asp-for="SeconderVerified" class="form-check-input" />
+            <label asp-for="SeconderVerified" class="form-check-label"></label>
+            <span asp-validation-for="SeconderVerified" class="text-danger d-block"></span>
+        </div>
+    </div></div>
+
+    <h2 class="h4 mt-4">Election agent</h2>
+    @if (centralDetails is not null)
+    {
+        <div class="form-check mb-3">
+            <input asp-for="UseCentralElectionAgent" class="form-check-input" data-central-agent />
+            <label asp-for="UseCentralElectionAgent" class="form-check-label"></label>
+            <div class="form-text">Use the default agent set in central details: @(centralDetails.ElectionAgentName ?? "not configured").</div>
+            <span asp-validation-for="UseCentralElectionAgent" class="text-danger d-block"></span>
+        </div>
+    }
+    <div class="form-check mb-3" data-own-agent-option>
+        <input asp-for="CandidateIsOwnElectionAgent" class="form-check-input" data-own-agent />
+        <label asp-for="CandidateIsOwnElectionAgent" class="form-check-label"></label>
+        <div class="form-text">Leave selected unless the candidate formally appoints someone else as their election agent.</div>
+    </div>
+    <div data-separate-agent>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="ElectionAgentName" class="form-label"></label>
+                <input asp-for="ElectionAgentName" class="form-control" />
+                <span asp-validation-for="ElectionAgentName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ElectionAgentPhone" class="form-label"></label>
+                <input asp-for="ElectionAgentPhone" class="form-control" type="tel" />
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ElectionAgentAddress" class="form-label"></label>
+            <textarea asp-for="ElectionAgentAddress" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="ElectionAgentAddress" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ElectionAgentOfficeAddress" class="form-label"></label>
+            <textarea asp-for="ElectionAgentOfficeAddress" class="form-control" rows="2"></textarea>
+            <div class="form-text">This is the statutory address for claims, notices, legal process, and other documents.</div>
+            <span asp-validation-for="ElectionAgentOfficeAddress" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ElectionAgentEmail" class="form-label"></label>
+            <input asp-for="ElectionAgentEmail" class="form-control" type="email" />
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="ElectionAgentAccepted" class="form-check-input" />
+            <label asp-for="ElectionAgentAccepted" class="form-check-label"></label>
+            <span asp-validation-for="ElectionAgentAccepted" class="text-danger d-block"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save organiser details</button>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        const centralAgent = document.querySelector('[data-central-agent]');
+        const ownAgent = document.querySelector('[data-own-agent]');
+        const ownAgentOption = document.querySelector('[data-own-agent-option]');
+        const separateAgent = document.querySelector('[data-separate-agent]');
+
+        function updateAgentFields() {
+            const usingCentralAgent = centralAgent?.checked ?? false;
+            ownAgentOption.hidden = usingCentralAgent;
+            separateAgent.hidden = usingCentralAgent || ownAgent.checked;
+        }
+
+        centralAgent?.addEventListener('change', updateAgentFields);
+        ownAgent.addEventListener('change', updateAgentFields);
+        updateAgentFields();
+    </script>
+}

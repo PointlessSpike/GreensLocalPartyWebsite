@@ -1,0 +1,31 @@
+@using GreensLocalPartyWebsite.Helpers
+@using System.Globalization
+@using System.Web
+@model News
+
+@{
+    ViewData["Title"] = "News";
+}
+
+@if (Model.ImageUrl != null)
+{
+    <div class="header-image-container">
+        <img src="@Model.ImageUrl">
+    </div>
+}
+
+<a class="btn btn-secondary" style="margin-top: 10px; margin-bottom: 5px" asp-action="Index">All News</a>
+
+@{
+    string displayDate = Model.CreatedOn.ToDisplayDate();
+}
+<h1>@Html.DisplayFor(model => model.Title)</h1>
+<h3>@displayDate</h3>
+<p class="event-description">@Html.Raw(Model.Description)</p>
+
+@if (User.IsInRole("Admin"))
+{
+    <div>
+        <a class="btn btn-primary" style="margin-top: 5px; margin-bottom: 5px" asp-action="Edit" asp-route-id="@Model?.ID">Edit</a>
+    </div>
+}

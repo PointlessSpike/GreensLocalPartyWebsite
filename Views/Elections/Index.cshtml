@@ -1,0 +1,61 @@
+@model IEnumerable<GreensLocalPartyWebsite.Models.Election>
+
+@{
+    ViewData["Title"] = "Elections";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Elections</h1>
+        <p class="text-muted mb-0">Shared polling-day and nomination-deadline information.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Create">Add election</a>
+        <a class="btn btn-secondary" asp-controller="Candidates" asp-action="AdminIndex">Back to candidates</a>
+    </div>
+</div>
+
+@if (TempData["Success"] is not null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] is not null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Election</th>
+            <th>Polling day</th>
+            <th>Nomination deadline</th>
+            <th>Local authority</th>
+            <th>Use</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var election in Model)
+    {
+        <tr>
+            <td>
+                <strong>@election.Name</strong>
+                <div class="small text-muted">@election.ElectionType</div>
+                @if (election.IsCurrent)
+                {
+                    <span class="badge text-bg-primary">Current</span>
+                }
+            </td>
+            <td>@(election.PollingDay.ToString("dd/MM/yyyy"))</td>
+            <td>@(election.NominationDeadline?.ToString("dd/MM/yyyy") ?? "—")</td>
+            <td>@election.LocalAuthority</td>
+            <td>@(election.Candidates.Count + election.Results.Count) record(s)</td>
+            <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@election.Id">Edit</a>
+                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@election.Id">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

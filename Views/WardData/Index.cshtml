@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Ward data";
+}
+
+<h1>Ward data</h1>
+<p>Upload ward boundaries for postcode lookups. A postcode CSV is optional; when present, it is used before the external postcode lookup service.</p>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<p>Boundaries: <strong>@(ViewBag.HasBoundaries ? "uploaded" : "not uploaded")</strong><br />
+Postcode mappings: <strong>@(ViewBag.HasPostcodeMappings ? "uploaded" : "not uploaded")</strong></p>
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label class="form-label" for="boundaries">Ward boundaries (GeoJSON)</label>
+        <input class="form-control" type="file" id="boundaries" name="boundaries" accept=".geojson,.json" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="postcodeMappings">Optional postcode mappings (CSV)</label>
+        <input class="form-control" type="file" id="postcodeMappings" name="postcodeMappings" accept=".csv" />
+        <div class="form-text">Required columns: <code>postcode</code> and <code>ward</code>, <code>ward_name</code>, or <code>ward_code</code>.</div>
+    </div>
+    <button class="btn btn-primary" type="submit">Upload</button>
+</form>

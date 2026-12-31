@@ -1,0 +1,169 @@
+@using GreensLocalPartyWebsite.Helpers
+@using System.Globalization
+@using System.Text.Json
+@using System.Web
+@model Event
+
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<a class="btn btn-secondary" style="margin-top: 10px; margin-bottom: 5px" asp-action="Index">All Events</a>
+
+@if (Model.BookedFor < DateTime.Now)
+{
+    <p>This event has passed.</p>
+}
+
+@{
+    string displayDate = Model.BookedFor.ToDisplayDate();
+    string header = $"{Model.Title} on {displayDate}";
+    string? escapedLocation = HttpUtility.UrlEncode(Model.Location?.Replace(",", ""));
+    string timeHeader = $"{Model.BookedFor.ToShortTimeString()} - {Model.BookedUntil.ToShortTimeString()}";
+    string googleStart = Model.BookedFor.ToCalendarUtcStamp();
+    string googleEnd = Model.BookedUntil.ToCalendarUtcStamp();
+    string outlookStart = Model.BookedFor.ToCalendarIsoUtc();
+    string outlookEnd = Model.BookedUntil.ToCalendarIsoUtc();
+}
+<h1>@Html.DisplayFor(model => model.Title)</h1>
+<h2>@Html.DisplayFor(model => displayDate)</h2>
+<h3>@Html.DisplayFor(model => timeHeader)</h3>
+@if (User.IsInRole("Admin"))
+{
+    <p class="text-muted">
+        <strong>Visibility:</strong> @(Model.Visibility.GetDisplayName())
+        @if (Model.Visibility == EventVisibility.Restricted)
+        {
+            <span> (@(string.Join(", ", Model.GetAllowedRoleNames())))</span>
+        }
+    </p>
+}
+@if (Model.Image != null)
+{
+    <img style="width: 100%; max-width: 800px; margin-top: 5px" src="data:@Model.ImageType;base64,@(Convert.ToBase64String(Model.Image))">
+}
+<p class="event-description">@Html.Raw(Model.Description)</p>
+
+<div class="calendar-widget">
+    <button class="calendar-button" onclick="toggleMenu()">Add to Calendar</button>
+    <ul class="calendar-menu" id="calendarMenu">
+        <li><a href="#" onclick="addToGoogleCalendar()">Google Calendar</a></li>
+        <li><a href="#" onclick="addToOutlook()">Outlook</a></li>
+        <li><a href="#" onclick="addToYahoo()">Yahoo Calendar</a></li>
+        <li><a href="#" onclick="addToApple()">Apple Calendar</a></li>
+    </ul>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <div>
+        <a class="btn btn-primary" style="margin-top: 5px; margin-bottom: 5px" asp-action="Edit" asp-route-id="@Model?.ID">Edit</a>
+    </div>
+}
+
+<hr />
+
+@if (Model.Location != null)
+{
+    <div class="row">
+        <div class="col-md-1 fw-bold">
+            Date
+        </div>
+        <div class="col-md-2">
+            @(Model.BookedFor.ToString("dd/MM/yyyy"))
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-1 fw-bold">
+            Time
+        </div>
+        <div class="col-md-2">
+            @(Model.BookedFor.ToShortTimeString() + " - " + Model.BookedUntil.ToShortTimeString())
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-1 fw-bold">
+            Venue
+        </div>
+        <div class="col-md-2">
+            @Model.Location
+        </div>
+    </div>
+    <div class="map">
+        <iframe width="100%"
+                height="100%"
+                frameborder="0"
+                style="border:0"
+                src="https://www.google.com/maps/embed/v1/place?key=AIzaSyAUzuIZ1N7VSzx0ynxNbvZaGUNv7tpGgAk&q=@escapedLocation"
+                allowfullscreen>
+        </iframe>
+    </div>
+}
+
+<script>
+        function toggleMenu() {
+            let menu = document.getElementById("calendarMenu");
+            menu.style.display = menu.style.display === "block" ? "none" : "block";
+        }
+
+        const eventTitle = @Html.Raw(JsonSerializer.Serialize(Model.Title));
+        const eventLocation = @Html.Raw(JsonSerializer.Serialize(Model.Location));
+        const eventDetails = @Html.Raw(JsonSerializer.Serialize(Model.ShortDescription));
+        const googleStart = "@(googleStart)";
+        const googleEnd = "@(googleEnd)";
+        const outlookStart = "@(outlookStart)";
+        const outlookEnd = "@(outlookEnd)";
+        const calendarTimeZoneId = "@(DateHelper.CalendarTimeZoneId)";
+
+        function escapeIcsText(value) {
+            return (value ?? "")
+                .replace(/\\/g, "\\\\")
+                .replace(/\r?\n/g, "\\n")
+                .replace(/,/g, "\\,")
+                .replace(/;/g, "\\;");
+        }
+
+        function addToGoogleCalendar() {
+            const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${googleStart}/${googleEnd}&ctz=${encodeURIComponent(calendarTimeZoneId)}&details=${encodeURIComponent(eventDetails ?? "")}&location=${encodeURIComponent(eventLocation ?? "")}`;
+            window.open(googleUrl, "_blank");
+        }
+
+        function addToOutlook() {
+            const outlookUrl = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(eventTitle)}&startdt=${outlookStart}&enddt=${outlookEnd}&body=${encodeURIComponent(eventDetails ?? "")}&location=${encodeURIComponent(eventLocation ?? "")}`;
+            window.open(outlookUrl, "_blank");
+        }
+
+        function addToYahoo() {
+            const yahooUrl = `https://calendar.yahoo.com/?v=60&title=${encodeURIComponent(eventTitle)}&st=${googleStart}&et=${googleEnd}&desc=${encodeURIComponent(eventDetails ?? "")}&in_loc=${encodeURIComponent(eventLocation ?? "")}`;
+            window.open(yahooUrl, "_blank");
+        }
+
+        function addToApple() {
+            const icsData = `BEGIN:VCALENDAR
+    VERSION:2.0
+    BEGIN:VEVENT
+    SUMMARY:${escapeIcsText(eventTitle)}
+    DTSTART:${googleStart}
+    DTEND:${googleEnd}
+    DESCRIPTION:${escapeIcsText(eventDetails)}
+    LOCATION:${escapeIcsText(eventLocation)}
+    END:VEVENT
+    END:VCALENDAR`;
+
+            const blob = new Blob([icsData], { type: "text/calendar" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "event.ics";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        document.addEventListener("click", function(event) {
+            const menu = document.getElementById("calendarMenu");
+            if (!event.target.closest(".calendar-widget")) {
+                menu.style.display = "none";
+            }
+        });
+</script>

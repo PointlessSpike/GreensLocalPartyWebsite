@@ -1,0 +1,81 @@
+@model List<GreensLocalPartyWebsite.Models.MemberRow>
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+<h1>Members</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Export" class="btn btn-success">Export CSV</a>
+</div>
+
+<p><strong>@Model.Count</strong> user(s).</p>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>Roles</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.DisplayName</td>
+                <td>@if (row.Email != null) { <a href="mailto:@row.Email">@row.Email</a> }</td>
+                <td>@(row.User.SignedUpAt.HasValue ? row.User.SignedUpAt.Value.ToLocalTime().ToString("dd MMM yyyy") : "—")</td>
+                 <td>
+                     @foreach (var role in row.Roles.OrderBy(r => r))
+                     {
+                        <span class="badge @(role == "Admin" ? "bg-danger" : role == "Candidate" ? "bg-success" : role == "CandidateSelectionTeam" ? "bg-info text-dark" : "bg-secondary")">@role</span>
+                     }
+                 </td>
+                 <td class="d-flex gap-1 flex-wrap">
+                    <a asp-action="Edit" asp-route-id="@row.User.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    @if (row.User.UserName != User.Identity!.Name)
+                    {
+                        <a asp-action="Delete" asp-route-id="@row.User.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                    @if (!row.Roles.Contains("Admin"))
+                    {
+                        <form asp-action="Promote" method="post" style="display:inline">
+                            <input type="hidden" name="userId" value="@row.User.Id" />
+                            <button type="submit" class="btn btn-sm btn-warning">Make Admin</button>
+                        </form>
+                    }
+                    else if (row.User.UserName != User.Identity!.Name)
+                     {
+                         <form asp-action="Demote" method="post" style="display:inline">
+                             <input type="hidden" name="userId" value="@row.User.Id" />
+                             <button type="submit" class="btn btn-sm btn-outline-warning">Remove Admin</button>
+                         </form>
+                     }
+                    @if (!row.Roles.Contains("CandidateSelectionTeam"))
+                    {
+                        <form asp-action="AddToSelectionTeam" method="post" style="display:inline">
+                            <input type="hidden" name="userId" value="@row.User.Id" />
+                            <button type="submit" class="btn btn-sm btn-info">Add to Selection Team</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="RemoveFromSelectionTeam" method="post" style="display:inline">
+                            <input type="hidden" name="userId" value="@row.User.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-info">Remove Selection Team</button>
+                        </form>
+                    }
+                 </td>
+             </tr>
+         }
+    </tbody>
+</table>

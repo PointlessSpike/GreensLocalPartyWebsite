@@ -1,0 +1,167 @@
+@model IEnumerable<GreensLocalPartyWebsite.Models.Candidate>
+
+@{
+    ViewData["Title"] = "Candidates — Admin View";
+    var areaGroups = Model
+        .GroupBy(c => c.Election?.IsParliamentary == true
+            ? c.Constituency ?? "Unassigned"
+            : c.Ward ?? "Unassigned")
+        .OrderBy(g => g.Key);
+    var elections = (IReadOnlyList<GreensLocalPartyWebsite.Models.Election>)ViewBag.Elections;
+    var selectedElectionId = (int?)ViewBag.SelectedElectionId;
+    var candidateDetailsComplete = (HashSet<int>)ViewBag.CandidateDetailsComplete;
+    var organiserDetailsComplete = (HashSet<int>)ViewBag.OrganiserDetailsComplete;
+    var centralNominationDetailsComplete = (bool)ViewBag.CentralNominationDetailsComplete;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Candidates — Admin View</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="Elections" asp-action="Index">
+            Elections (@elections.Count)
+        </a>
+        <a class="btn btn-outline-primary" asp-controller="NominationCentralDetails" asp-action="Edit">
+            Central nomination details
+            @if (centralNominationDetailsComplete)
+            {
+                <span class="badge bg-success text-white">Complete</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark">Incomplete</span>
+            }
+        </a>
+        <a class="btn btn-outline-primary" asp-controller="WardData" asp-action="Index">
+            Ward data
+        </a>
+        <a class="btn btn-secondary" asp-action="Index">Card View</a>
+    </div>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-4 col-md-3">
+        <label for="electionId" class="form-label">Election</label>
+        <select id="electionId" name="electionId" class="form-select">
+            <option value="">All elections</option>
+            @foreach (var election in elections)
+            {
+                if (election.Id == selectedElectionId)
+                {
+                    <option value="@election.Id" selected>@election.Name (@(election.PollingDay.ToString("dd/MM/yyyy")))</option>
+                }
+                else
+                {
+                    <option value="@election.Id">@election.Name (@(election.PollingDay.ToString("dd/MM/yyyy")))</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<h5>Candidates per area</h5>
+<div class="mb-4">
+    <table class="table table-sm table-bordered" style="max-width: 400px;">
+        <thead class="table-light">
+            <tr><th>Area</th><th>Candidates</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var group in areaGroups)
+            {
+                <tr>
+                    <td>@group.Key</td>
+                    <td>@group.Count()</td>
+                </tr>
+            }
+            <tr class="table-secondary fw-bold">
+                <td>Total</td>
+                <td>@Model.Count()</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h5>All Candidates</h5>
+<table class="table table-sm table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Nomination forms</th>
+            <th>Area</th>
+            <th>Home Ward</th>
+            <th>Election</th>
+            <th>Contact Access</th>
+            <th>Can Serve</th>
+            <th>Ward Flexibility</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var candidate in Model)
+        {
+            var memberAccessFields = new List<string>();
+            if (candidate.AllowMembersToViewEmail) memberAccessFields.Add("Email");
+            if (candidate.AllowMembersToViewPhone) memberAccessFields.Add("Phone");
+            if (candidate.AllowMembersToViewAddress) memberAccessFields.Add("Address");
+            <tr>
+                <td>
+                    <a asp-action="Details" asp-route-id="@candidate.ID">@candidate.Name</a>
+                </td>
+                <td>
+                    <div class="small">
+                        <div>Candidate: <span class="badge @(candidateDetailsComplete.Contains(candidate.ID) ? "bg-success text-white" : "bg-warning text-dark")">@(candidateDetailsComplete.Contains(candidate.ID) ? "Complete" : "Incomplete")</span></div>
+                        <div>Organiser: <span class="badge @(organiserDetailsComplete.Contains(candidate.ID) ? "bg-success text-white" : "bg-warning text-dark")">@(organiserDetailsComplete.Contains(candidate.ID) ? "Saved" : "Not started")</span></div>
+                    </div>
+                </td>
+                <td>@(candidate.Election?.IsParliamentary == true
+                    ? candidate.Constituency ?? "—"
+                    : candidate.Ward ?? "—")</td>
+                <td>@(candidate.HomeWard ?? "—")</td>
+                <td>@(candidate.Election?.Name ?? "Not assigned")</td>
+            <td>@(memberAccessFields.Any() ? $"Members: {string.Join(", ", memberAccessFields)}" : "Selection team only")</td>
+            <td>@(candidate.CannotServeAsCouncillor ? "No" : "Yes")</td>
+            <td>@(candidate.WardFlexibility ?? "—")</td>
+            <td>@(candidate.IsActive ? "✓" : "—")</td>
+            <td>
+                <div class="d-flex gap-1 flex-wrap">
+                    <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@candidate.ID">Edit</a>
+                    @if (!string.IsNullOrWhiteSpace(candidate.Email))
+                    {
+                        <form asp-controller="NominationDetails" asp-action="SendInvitation" method="post"
+                              data-nomination-invitation-form data-candidate-name="@candidate.Name">
+                            <input type="hidden" name="candidateId" value="@candidate.ID" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Send nomination link</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary btn-sm" disabled title="Candidate has no email address">Send nomination link</button>
+                    }
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="NominationDetails" asp-action="Review" asp-route-candidateId="@candidate.ID">Review nomination</a>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="NominationOrganiserDetails" asp-action="Edit" asp-route-candidateId="@candidate.ID">Organiser details</a>
+                    <a class="btn btn-danger btn-sm" asp-action="Delete" asp-route-id="@candidate.ID">Delete</a>
+                </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-nomination-invitation-form]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var candidateName = form.dataset.candidateName;
+                var message = 'Send a nomination-details link to ' + candidateName +
+                    '? Any earlier invitation link will stop working.';
+
+                if (!window.confirm(message)) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+}

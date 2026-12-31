@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "60 Second Survey – Wolverton Results";
+}
+
+<h1>60 Second Survey – Wolverton Results</h1>
+
+<a href="data/wolverton-results.csv">Download CSV</a>
+
+<p class="meta" id="metaInfo"></p>
+
+<div id="surveyContainer"></div>
+
+<div class="ward-footer">
+    <p>
+        All responses anonymised. Personal contact details excluded.
+    </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse&#64;5.4.1/papaparse.min.js"></script>
+
+<script>
+    fetch('/data/wolverton-results.csv')
+        .then(res => res.text())
+        .then(csv => {
+            const parsed = Papa.parse(csv, { header: true });
+            const data = parsed.data.filter(r => Object.keys(r).length > 1);
+            renderSurvey(data);
+        });
+
+    function renderSurvey(data) {
+
+        const excludedFields = [
+            "Timestamp"
+        ];
+
+        const headers = Object.keys(data[0])
+            .filter(h => !excludedFields.includes(h));
+
+        document.getElementById("metaInfo").innerText =
+            `Total responses: ${data.length}`;
+
+        const container = document.getElementById("surveyContainer");
+
+        headers.forEach(header => {
+
+            const values = data.map(r => r[header]).filter(v => v && v.trim() !== "");
+
+            if (values.length === 0) return;
+
+            const counts = {};
+            values.forEach(v => {
+                counts[v] = (counts[v] || 0) + 1;
+            });
+
+            const total = values.length;
+
+            const sorted = Object.entries(counts)
+                .sort((a,b) => b[1] - a[1]);
+
+            const section = document.createElement("section");
+            section.className = "question-section";
+
+            const heading = document.createElement("h2");
+            heading.innerText = formatHeader(header);
+            heading.onclick = () => section.classList.toggle("collapsed");
+
+            section.appendChild(heading);
+
+            const content = document.createElement("div");
+            content.className = "question-content";
+
+            sorted.forEach(([label, count]) => {
+
+                const percent = ((count / total) * 100).toFixed(1);
+
+                const row = document.createElement("div");
+                row.className = "result-row";
+
+                row.innerHTML = `
+                    <div class="result-label">${label}</div>
+                    <div class="result-bar-wrapper">
+                        <div class="result-bar" style="width:${percent}%">
+                            ${percent}% (${count})
+                        </div>
+                    </div>
+                `;
+
+                content.appendChild(row);
+            });
+
+            section.appendChild(content);
+            container.appendChild(section);
+        });
+    }
+
+    function formatHeader(header) {
+
+        if (!header) return "";
+
+        let cleaned = header;
+
+        // Remove trailing underscore + number (e.g. _1, _2, _3)
+        cleaned = cleaned.replace(/_\d/, "");
+
+        // Remove extra whitespace
+        cleaned = cleaned.trim();
+
+        return cleaned;
+    }
+</script>

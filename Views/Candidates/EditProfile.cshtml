@@ -1,0 +1,195 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+
+@{
+    ViewData["Title"] = $"Edit Profile — {Model.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-0">Edit Profile</h1>
+        <p class="text-muted mb-0">@Model.Name — public-facing website information</p>
+    </div>
+    <a class="btn btn-secondary" asp-action="AdminIndex">Back to Admin View</a>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="EditProfile" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="ID" />
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group mb-3">
+                        <label asp-for="Name" class="control-label fw-bold"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ElectionId" class="control-label fw-bold"></label>
+                <select asp-for="ElectionId" asp-items="ViewBag.ElectionId" class="form-select">
+                    <option value="">No shared election selected</option>
+                </select>
+                <div class="form-text">The election holds the shared polling day and nomination deadline.</div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Ward" class="control-label fw-bold"></label>
+                <select asp-for="Ward" class="form-control">
+                    <option value="">-- Select a ward --</option>
+                    <option>Bletchley Park &amp; Fenny Stratford</option>
+                    <option>Bletchley South</option>
+                    <option>Bletchley West</option>
+                    <option>Bradwell</option>
+                    <option>Broughton &amp; Moulsoe</option>
+                    <option>Campbell Park &amp; Willen</option>
+                    <option>Central Milton Keynes</option>
+                    <option>Danesborough</option>
+                    <option>Furzton</option>
+                    <option>Great Linford</option>
+                    <option>Hanslope</option>
+                    <option>New Bradwell</option>
+                    <option>Newport Pagnell</option>
+                    <option>Olney &amp; Rural</option>
+                    <option>Ouzel Valley</option>
+                    <option>Stony Stratford</option>
+                    <option>Tattenhoe</option>
+                    <option>Walton</option>
+                    <option>Watling</option>
+                    <option>Wolverton</option>
+                    <option>Woughton &amp; Fishermead</option>
+                </select>
+                <span asp-validation-for="Ward" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Constituency" class="control-label fw-bold"></label>
+                <input asp-for="Constituency" class="form-control" />
+                <span asp-validation-for="Constituency" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PhotoFile" class="control-label fw-bold">Photo</label>
+                @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.PhotoUrl" alt="Current photo" style="height:80px; border-radius:4px;" />
+                        <span class="text-muted small ms-2">Current photo — upload a new one to replace it</span>
+                    </div>
+                }
+                <input type="file" asp-for="PhotoFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Bio" class="control-label fw-bold"></label>
+                <div>
+                    <textarea id="bioEditor" class="form-control" style="min-height:150px;"></textarea>
+                </div>
+                <input type="hidden" id="Bio" name="Bio" value="@Model.Bio" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CampaignPriorities" class="control-label fw-bold"></label>
+                <div>
+                    <textarea id="prioritiesEditor" class="form-control" style="min-height:120px;"></textarea>
+                </div>
+                <input type="hidden" id="CampaignPriorities" name="CampaignPriorities" value="@Model.CampaignPriorities" />
+            </div>
+
+            <hr />
+            <h6 class="fw-bold">Contact &amp; Social Media</h6>
+
+            <div class="form-group mb-2">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" type="email" />
+                <div class="form-text">This stays private and is used by the public contact form on the candidate page.</div>
+            </div>
+
+            <div class="form-check mb-2">
+                <input asp-for="AllowMembersToViewEmail" class="form-check-input" />
+                <label asp-for="AllowMembersToViewEmail" class="form-check-label"></label>
+            </div>
+            <div class="form-check mb-2">
+                <input asp-for="AllowMembersToViewPhone" class="form-check-input" />
+                <label asp-for="AllowMembersToViewPhone" class="form-check-label"></label>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="AllowMembersToViewAddress" class="form-check-input" />
+                <label asp-for="AllowMembersToViewAddress" class="form-check-label"></label>
+                <div class="form-text">If unticked, each unticked field remains visible only to the candidate selection team.</div>
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Bluesky" class="control-label"></label>
+                <input asp-for="Bluesky" class="form-control" placeholder="handle (e.g. yourname.bsky.social)" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Mastodon" class="control-label"></label>
+                <input asp-for="Mastodon" class="form-control" placeholder="full profile URL (e.g. https://mastodon.social/&#64;yourname)" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Instagram" class="control-label"></label>
+                <input asp-for="Instagram" class="form-control" placeholder="e.g. yourname" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Facebook" class="control-label"></label>
+                <input asp-for="Facebook" class="form-control" placeholder="profile name or full URL" />
+            </div>
+
+            <div class="form-check mb-2">
+                <input asp-for="IsLeadCandidate" class="form-check-input" />
+                <label asp-for="IsLeadCandidate" class="form-check-label">Lead candidate</label>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Show on public candidates page</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">Save &amp; Back to List</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.ID">Preview Profile</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4 d-none d-md-block">
+        <div class="card">
+            <div class="card-header">Fields on the public website</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item">✓ Name</li>
+                <li class="list-group-item">✓ Ward or constituency &amp; election year</li>
+                <li class="list-group-item">✓ Photo</li>
+                <li class="list-group-item">✓ Bio</li>
+                <li class="list-group-item">✓ Campaign Priorities</li>
+                <li class="list-group-item">✓ Public contact form (if an email address is supplied)</li>
+                <li class="list-group-item">✓ Social media links</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#bioEditor').trumbowyg({ resetCss: true });
+            $('#prioritiesEditor').trumbowyg({ resetCss: true });
+
+            // Pre-populate editors with existing HTML
+            $('#bioEditor').trumbowyg('html', $('#Bio').val());
+            $('#prioritiesEditor').trumbowyg('html', $('#CampaignPriorities').val());
+
+            $('form').submit(function () {
+                $('#Bio').val($('#bioEditor').trumbowyg('html'));
+                $('#CampaignPriorities').val($('#prioritiesEditor').trumbowyg('html'));
+            });
+        });
+    </script>
+}

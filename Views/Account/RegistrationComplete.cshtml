@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Registration complete";
+}
+
+<h1>Registration complete</h1>
+@if (!string.IsNullOrWhiteSpace(ViewBag.Error as string))
+{
+    <p>There was a problem completing registration. Please try again.</p>
+}
+else
+{
+    <p>Your email address has been verified. You can now sign in.</p>
+}
+<a class="btn btn-primary" asp-controller="Account" asp-action="Login">Sign in</a>

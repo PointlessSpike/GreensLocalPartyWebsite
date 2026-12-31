@@ -1,0 +1,203 @@
+@model GreensLocalPartyWebsite.Models.CandidateNominationDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.IsStaffEdit ? $"Edit Nomination Details — {Model.Candidate.Name}" : "Complete Nomination Details";
+}
+
+<h1>@(Model.IsStaffEdit ? "Edit nomination details" : "Complete nomination details")</h1>
+<p class="lead">These private details are used to prepare official election paperwork for @Model.Candidate.Name.</p>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<div class="alert alert-warning">
+    Do not forward this link. The completed official papers must still be printed, signed with original signatures, and submitted as required by the Returning Officer.
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">What you need before you start</h2>
+        <ul class="mb-0">
+            <li>Your full legal name, date of birth, and home address</li>
+            <li>The address that proves at least one of your connections to Milton Keynes</li>
+            <li>The name and home address of someone who can witness you signing your consent form</li>
+        </ul>
+        <p class="text-muted small mb-0 mt-2">You can save a draft at any point. If anything is unclear, save it and ask the candidate selection team before submitting.</p>
+    </div>
+</div>
+
+@if (Model.IsStaffEdit)
+{
+    <div class="alert alert-info">You are editing details supplied by the candidate. Their confirmation status is retained; ask them to review any material changes.</div>
+}
+
+<form asp-action="@(Model.IsStaffEdit ? "Edit" : "Complete")" asp-route-candidateId="@(Model.IsStaffEdit ? Model.Candidate.ID : null)" method="post" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    @if (!Model.IsStaffEdit)
+    {
+        <input asp-for="Token" type="hidden" />
+    }
+    <input asp-for="Details.Id" type="hidden" />
+    <input asp-for="Details.CandidateId" type="hidden" />
+
+    <h2 class="h4 mt-4">Name for the nomination paper</h2>
+    <p class="text-muted">Use the name exactly as it appears on official documents. This is the name that will be used to prepare your nomination paper.</p>
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <label asp-for="Details.Title" class="form-label"></label>
+            <select asp-for="Details.Title" class="form-select">
+                <option value="">Select title...</option>
+                <option>Mr</option>
+                <option>Mrs</option>
+                <option>Miss</option>
+                <option>Ms</option>
+                <option>Dr</option>
+            </select>
+            <span asp-validation-for="Details.Title" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="Details.LegalSurname" class="form-label"></label>
+            <input asp-for="Details.LegalSurname" class="form-control" autocomplete="family-name" />
+            <div class="form-text">Your family name or last name.</div>
+            <span asp-validation-for="Details.LegalSurname" class="text-danger"></span>
+        </div>
+        <div class="col-md-5 mb-3">
+            <label asp-for="Details.LegalForenames" class="form-label"></label>
+            <input asp-for="Details.LegalForenames" class="form-control" autocomplete="given-name" />
+            <div class="form-text">Include all forenames, not just the one you normally use.</div>
+            <span asp-validation-for="Details.LegalForenames" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Details.CommonlyUsedSurname" class="form-label"></label>
+            <input asp-for="Details.CommonlyUsedSurname" class="form-control" />
+            <div class="form-text">Leave blank unless you use a different surname publicly.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Details.CommonlyUsedForenames" class="form-label"></label>
+            <input asp-for="Details.CommonlyUsedForenames" class="form-control" />
+            <div class="form-text">For example, enter “Sam” if your legal forename is “Samantha” and you want Sam on the ballot paper.</div>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Details.DateOfBirth" class="form-label"></label>
+        <input asp-for="Details.DateOfBirth" class="form-control" type="text" autocomplete="bday"
+               inputmode="numeric" placeholder="dd/MM/yyyy" data-uk-date-picker />
+        <div class="form-text">This is used on the consent to nomination form. It is not published on the ballot paper.</div>
+        <span asp-validation-for="Details.DateOfBirth" class="text-danger"></span>
+    </div>
+
+    <h2 class="h4 mt-4">Home address form</h2>
+    <p class="text-muted">Every candidate must provide a home address to the Returning Officer. You can choose whether that full address is published.</p>
+    <div class="mb-3">
+        <label asp-for="Details.HomeAddress" class="form-label"></label>
+        <textarea asp-for="Details.HomeAddress" class="form-control" rows="3" autocomplete="street-address"></textarea>
+        <div class="form-text">Include house number or name, street, town/city, and postcode.</div>
+        <span asp-validation-for="Details.HomeAddress" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Details.WithholdHomeAddress" class="form-check-input" />
+        <label asp-for="Details.WithholdHomeAddress" class="form-check-label"></label>
+        <div class="form-text">If selected, the Returning Officer still receives your full address, but public election documents show only the relevant area or country instead.</div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Details.HomeAddressRelevantArea" class="form-label"></label>
+            <input asp-for="Details.HomeAddressRelevantArea" class="form-control" />
+            <div class="form-text">Only complete this if you chose not to publish your address. For a Milton Keynes address, enter “Milton Keynes”, not your ward.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Details.HomeAddressCountry" class="form-label"></label>
+            <input asp-for="Details.HomeAddressCountry" class="form-control" />
+            <div class="form-text">Only complete this if your home address is outside the UK.</div>
+        </div>
+    </div>
+
+    <h2 class="h4 mt-4">Qualification to stand</h2>
+    <p class="text-muted">You must meet at least one of these legal qualifications. Select every one that applies and give the full address for each selected option. The selection team can help if you are unsure.</p>
+    <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+            <input asp-for="Details.QualifiesAsElector" class="form-check-input" />
+            <label asp-for="Details.QualifiesAsElector" class="form-check-label"></label>
+        </div>
+        <label asp-for="Details.ElectorQualifyingAddress" class="form-label"></label>
+        <textarea asp-for="Details.ElectorQualifyingAddress" class="form-control" rows="2"></textarea>
+        <div class="form-text">Use the address at which you are registered to vote in the Milton Keynes area.</div>
+        <span asp-validation-for="Details.ElectorQualifyingAddress" class="text-danger"></span>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+            <input asp-for="Details.QualifiesThroughProperty" class="form-check-input" />
+            <label asp-for="Details.QualifiesThroughProperty" class="form-check-label"></label>
+        </div>
+        <label asp-for="Details.PropertyQualifyingAddress" class="form-label"></label>
+        <textarea asp-for="Details.PropertyQualifyingAddress" class="form-control" rows="2"></textarea>
+        <div class="form-text">Use an address of land or premises in the Milton Keynes area that you have occupied as owner or tenant for the preceding 12 months.</div>
+        <span asp-validation-for="Details.PropertyQualifyingAddress" class="text-danger"></span>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+            <input asp-for="Details.QualifiesThroughWork" class="form-check-input" />
+            <label asp-for="Details.QualifiesThroughWork" class="form-check-label"></label>
+        </div>
+        <label asp-for="Details.WorkQualifyingAddress" class="form-label"></label>
+        <textarea asp-for="Details.WorkQualifyingAddress" class="form-control" rows="2"></textarea>
+        <div class="form-text">Use your principal or only workplace address in the Milton Keynes area for the preceding 12 months.</div>
+        <span asp-validation-for="Details.WorkQualifyingAddress" class="text-danger"></span>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <div class="form-check mb-2">
+            <input asp-for="Details.QualifiesThroughResidence" class="form-check-input" />
+            <label asp-for="Details.QualifiesThroughResidence" class="form-check-label"></label>
+        </div>
+        <label asp-for="Details.ResidenceQualifyingAddress" class="form-label"></label>
+        <textarea asp-for="Details.ResidenceQualifyingAddress" class="form-control" rows="2"></textarea>
+        <div class="form-text">Use the address where you have lived in the Milton Keynes area for the preceding 12 months.</div>
+        <span asp-validation-for="Details.ResidenceQualifyingAddress" class="text-danger"></span>
+    </div></div>
+
+    <h2 class="h4 mt-4">Witness</h2>
+    <div class="alert alert-info">
+        <p>Your witness must be physically present when you sign the candidate’s consent to nomination form, then sign the form to confirm that they saw you sign it.</p>
+        <ul class="mb-0">
+            <li>There are no legal restrictions on who can be your witness: they do not need to be a registered elector, party member, or live in Milton Keynes.</li>
+            <li>They must provide their full name and home address on the home address form.</li>
+            <li>Do not sign the consent form until the witness is with you. You cannot sign it earlier than one calendar month before the nomination-paper deadline.</li>
+        </ul>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Details.WitnessName" class="form-label"></label>
+        <input asp-for="Details.WitnessName" class="form-control" />
+        <div class="form-text">Enter their full name.</div>
+        <span asp-validation-for="Details.WitnessName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Details.WitnessHomeAddress" class="form-label"></label>
+        <textarea asp-for="Details.WitnessHomeAddress" class="form-control" rows="3"></textarea>
+        <div class="form-text">Include their full home address and postcode.</div>
+        <span asp-validation-for="Details.WitnessHomeAddress" class="text-danger"></span>
+    </div>
+
+    @if (Model.IsStaffEdit)
+    {
+        <input asp-for="Details.CandidateConfirmed" type="hidden" />
+        <p class="text-muted small">Candidate confirmation: @(Model.Details.CandidateConfirmed ? "confirmed" : "not yet confirmed").</p>
+        <button type="submit" class="btn btn-success">Save changes</button>
+        <a class="btn btn-outline-secondary ms-2" asp-action="Review" asp-route-candidateId="@Model.Candidate.ID">Cancel</a>
+    }
+    else
+    {
+        <div class="form-check mb-3">
+            <input asp-for="Details.CandidateConfirmed" class="form-check-input" />
+            <label asp-for="Details.CandidateConfirmed" class="form-check-label"></label>
+            <span asp-validation-for="Details.CandidateConfirmed" class="text-danger d-block"></span>
+        </div>
+        <p class="text-muted small">Submitting confirms the information is ready for the selection team to review. It does not submit your legal nomination to the Returning Officer.</p>
+        <button type="submit" class="btn btn-success">Submit nomination details</button>
+        <button type="submit" class="btn btn-outline-secondary ms-2" asp-action="SaveDraft" formnovalidate>Save draft</button>
+    }
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

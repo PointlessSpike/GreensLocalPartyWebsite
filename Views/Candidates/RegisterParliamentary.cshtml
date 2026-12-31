@@ -1,0 +1,111 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+
+@{
+    ViewData["Title"] = "Stand for Parliament";
+}
+
+<h1>Stand for Parliament</h1>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <p>
+            Register your interest in standing as a Green Party parliamentary candidate. We will review your
+            application and contact you using the details below. Submitting this form does not publish your
+            profile or confirm selection.
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="RegisterParliamentary" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" type="email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Phone" class="control-label"></label>
+                <input asp-for="Phone" class="form-control" type="tel" required />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ElectionId" class="control-label">Parliamentary election</label>
+                <select asp-for="ElectionId" asp-items="ViewBag.ElectionId" class="form-select" required>
+                    <option value="">Select election...</option>
+                </select>
+                <span asp-validation-for="ElectionId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Constituency" class="control-label"></label>
+                <select asp-for="Constituency" class="form-select" required>
+                    <option value="">Select constituency...</option>
+                    <option>Milton Keynes North</option>
+                    <option>Milton Keynes Central</option>
+                    <option>Buckingham and Bletchley</option>
+                </select>
+                <span asp-validation-for="Constituency" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bio" class="control-label">About you</label>
+                <div class="edit-textarea">
+                    <textarea id="bioEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="Bio" name="Bio" />
+                <p class="text-muted small mb-0">This will appear on your public candidate profile if your candidacy is approved.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CampaignPriorities" class="control-label"></label>
+                <div class="edit-textarea">
+                    <textarea id="prioritiesEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="CampaignPriorities" name="CampaignPriorities" />
+                <p class="text-muted small mb-0">This will appear on your public candidate profile if your candidacy is approved.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ReasonForStanding" class="control-label">Candidate statement</label>
+                <textarea asp-for="ReasonForStanding" class="form-control" rows="5" required></textarea>
+                <span asp-validation-for="ReasonForStanding" class="text-danger"></span>
+                <p class="text-muted small mb-0">Tell us why you would like to stand. This is for the candidate selection team and is not published.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhotoFile" class="control-label">Photo</label>
+                <input asp-for="PhotoFile" class="form-control" accept="image/*" />
+                <p class="text-muted small mb-0">Optional. It will not be published until your candidacy is approved.</p>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Submit registration" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#bioEditor').trumbowyg();
+            $('#prioritiesEditor').trumbowyg();
+
+            $('form').submit(function () {
+                $('#Bio').val($('#bioEditor').trumbowyg('html'));
+                $('#CampaignPriorities').val($('#prioritiesEditor').trumbowyg('html'));
+            });
+        });
+    </script>
+}

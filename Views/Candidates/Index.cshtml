@@ -1,0 +1,525 @@
+@model IEnumerable<GreensLocalPartyWebsite.Models.Candidate>
+@using GreensLocalPartyWebsite.Models
+
+@{
+    ViewData["Title"] = "Candidates";
+    var elections = (List<Election>)ViewBag.Elections;
+    var selectedElection = ViewBag.SelectedElection as Election;
+    var isParliamentaryElection = selectedElection?.IsParliamentary == true;
+    var partyName = Configuration["Party:Name"] ?? "Green Party";
+    var partyShortName = Configuration["Party:ShortName"] ?? partyName;
+    var locationGroups = isParliamentaryElection
+        ? Model.GroupBy(c => c.Constituency).OrderBy(g => g.Key)
+        : Model.GroupBy(c => c.Ward).OrderBy(g => g.Key);
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <a class="btn btn-primary mb-3" asp-action="Create">Add Candidate</a>
+    <a class="btn btn-secondary mb-3" asp-action="AdminIndex">Admin View</a>
+}
+
+<div class="candidate-intro mb-4">
+    <h2 class="h4">
+        @(isParliamentaryElection
+            ? $"{partyName} parliamentary candidates"
+            : $"{partyName} full slate for council elections")
+    </h2>
+    <p>
+        @partyName (@partyShortName) is pleased to announce its candidates
+        for @((selectedElection?.Name) ?? "the current election").
+    </p>
+    <p>
+        The list of candidates for @((selectedElection?.Name) ?? "the current election") is published below.
+        Select a candidate to see more information.
+    </p>
+    <p>
+            <a href="@Url.Action("Policies", "Home")">A list of policies is available on the Policies page.</a>
+    </p>
+</div>
+
+@if (elections.Count > 1)
+{
+    <form method="get" class="mb-4">
+        <label for="election-id" class="form-label fw-semibold">Election</label>
+        <select id="election-id" name="electionId" class="form-select" style="max-width: 24rem;" onchange="this.form.submit()">
+            @foreach (var election in elections)
+            {
+                if (election.Id == selectedElection?.Id)
+                {
+                    <option value="@election.Id" selected>@election.Name (@(election.PollingDay.ToString("dd/MM/yyyy")))</option>
+                }
+                else
+                {
+                    <option value="@election.Id">@election.Name (@(election.PollingDay.ToString("dd/MM/yyyy")))</option>
+                }
+            }
+        </select>
+    </form>
+}
+
+@if (!isParliamentaryElection)
+{
+    @* Ward map *@
+    <div class="ward-map-container mb-4">
+        <div class="mb-1">
+            <span class="fw-semibold">Find your ward</span>
+        </div>
+        <p class="text-muted small mb-2">Click a ward on the map to filter candidates, or scroll down to browse all.</p>
+        <div id="ward-map"></div>
+        <button id="map-clear" class="btn btn-success mt-2 w-100" style="display:none">Show all wards</button>
+    </div>
+
+    @* Postcode filter *@
+    <div class="postcode-filter mb-4">
+        <label for="postcode-input" class="form-label fw-semibold">Find your candidate</label>
+        <div class="d-flex gap-2 align-items-start flex-wrap">
+            <input id="postcode-input" type="text" class="form-control postcode-input"
+                   placeholder="Enter your postcode" maxlength="8" autocomplete="postal-code" />
+            <button id="postcode-btn" class="btn btn-success" type="button">Search</button>
+            <button id="postcode-clear" class="btn btn-outline-secondary" type="button" style="display:none">Show all</button>
+        </div>
+        <div id="postcode-result" class="form-text mt-1">Enter a postcode to highlight your ward on the map.</div>
+    </div>
+}
+
+@* Area-grouped candidate list *@
+<div id="candidates-container">
+    @foreach (var location in locationGroups)
+    {
+        <div class="ward-section mb-4" data-ward="@location.Key">
+            <h3 class="ward-heading">@location.Key</h3>
+            <div class="ward-candidates">
+                @foreach (var item in location)
+                {
+                    <div class="candidate-row" data-ward="@item.Ward" data-year="@item.ElectionId"
+                         onclick="window.location = '@Url.Action("Details", new { id = item.ID })'">
+                        @if (!string.IsNullOrEmpty(item.PhotoUrl))
+                        {
+                            <img src="@item.PhotoUrl" alt="@item.Name" loading="lazy" class="candidate-list-photo" />
+                        }
+                        <div class="candidate-list-info">
+                            <div class="candidate-list-name">@item.Name</div>
+                        </div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="candidate-list-actions" onclick="event.stopPropagation()">
+                                <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@item.ID">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-action="Delete" asp-route-id="@item.ID">Delete</a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    @if (!isParliamentaryElection)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet&#64;1.9.4/dist/leaflet.css" />
+        <style>
+            #ward-map {
+                height: 380px;
+                border-radius: 8px;
+                border: 1px solid #dee2e6;
+            }
+            .ward-map-container .leaflet-container {
+                border-radius: 8px;
+            }
+        </style>
+    }
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet&#64;1.9.4/dist/leaflet.js"></script>
+    <script>
+        if (document.getElementById('ward-map')) {
+        // Ward map
+        const map = L.map('ward-map', { zoomControl: true, scrollWheelZoom: false });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        const defaultStyle  = { color: '#2d6a2d', weight: 2, fillColor: '#6abf6a', fillOpacity: 0.25 };
+        const hoverStyle    = { fillOpacity: 0.5 };
+        const selectedStyle = { color: '#1a4a1a', weight: 3, fillColor: '#2d6a2d', fillOpacity: 0.55 };
+
+        let selectedLayer = null;
+        let wardLayer = null;
+        let postcodeMarker = null;
+        const mapClearButton = document.getElementById('map-clear');
+        const postcodeInput = document.getElementById('postcode-input');
+        const postcodeButton = document.getElementById('postcode-btn');
+        const postcodeClearButton = document.getElementById('postcode-clear');
+        const postcodeResult = document.getElementById('postcode-result');
+        const headingYear = document.getElementById('heading-year');
+
+        function setPostcodeResult(message, state) {
+            postcodeResult.className = 'form-text mt-1';
+            postcodeResult.textContent = message;
+            if (state) {
+                postcodeResult.classList.add(`text-${state}`);
+            }
+        }
+
+        function removePostcodeMarker() {
+            if (!postcodeMarker) return;
+            map.removeLayer(postcodeMarker);
+            postcodeMarker = null;
+        }
+
+        function clearSelectedWard() {
+            if (!selectedLayer) return;
+            selectedLayer.setStyle(defaultStyle);
+            selectedLayer = null;
+            mapClearButton.style.display = 'none';
+        }
+
+        function resetLayerStyle(layer) {
+            if (layer === selectedLayer) return;
+            layer.setStyle(defaultStyle);
+        }
+
+        function pointInRing(point, ring) {
+            const [x, y] = point;
+            let inside = false;
+
+            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                const [xi, yi] = ring[i];
+                const [xj, yj] = ring[j];
+                const intersects = ((yi > y) !== (yj > y))
+                    && (x < ((xj - xi) * (y - yi)) / (yj - yi) + xi);
+
+                if (intersects) {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        function polygonContainsPoint(point, polygon) {
+            if (!pointInRing(point, polygon[0])) {
+                return false;
+            }
+
+            return !polygon.slice(1).some(ring => pointInRing(point, ring));
+        }
+
+        function geometryContainsPoint(geometry, point) {
+            if (!geometry) {
+                return false;
+            }
+
+            if (geometry.type === 'Polygon') {
+                return polygonContainsPoint(point, geometry.coordinates);
+            }
+
+            if (geometry.type === 'MultiPolygon') {
+                return geometry.coordinates.some(polygon => polygonContainsPoint(point, polygon));
+            }
+
+            return false;
+        }
+
+        function findLayerForPoint(lat, lng) {
+            if (!wardLayer) {
+                return null;
+            }
+
+            let match = null;
+            wardLayer.eachLayer(layer => {
+                if (match) {
+                    return;
+                }
+
+                if (!layer.getBounds().contains([lat, lng])) {
+                    return;
+                }
+
+                if (geometryContainsPoint(layer.feature?.geometry, [lng, lat])) {
+                    match = layer;
+                }
+            });
+
+            return match;
+        }
+
+        function selectWardLayer(layer, { scrollIntoView = false, fitBounds = false } = {}) {
+            if (!layer) {
+                return;
+            }
+
+            if (selectedLayer && selectedLayer !== layer) {
+                selectedLayer.setStyle(defaultStyle);
+            }
+
+            selectedLayer = layer;
+            layer.setStyle(selectedStyle);
+            mapClearButton.style.display = '';
+
+            const wardName = layer.feature?.properties?.ward ?? '';
+            filterByWard(wardName);
+
+            if (fitBounds) {
+                map.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 13 });
+            }
+
+            if (scrollIntoView) {
+                const section = document.querySelector(`.ward-section[data-ward="${CSS.escape(wardName)}"]`);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        fetch('/uploads/ward-data/wards.geojson')
+            .then(r => r.json())
+            .then(geojson => {
+                wardLayer = L.geoJSON(geojson, {
+                    style: defaultStyle,
+                    onEachFeature(feature, layer) {
+                        const properties = feature.properties ?? {};
+                        const wardName = properties.ward ?? properties.ward_name ?? properties.name ?? properties.code;
+                        layer.bindTooltip(wardName, { sticky: true, className: 'ward-tooltip' });
+
+                        layer.on('mouseover', () => {
+                            if (layer !== selectedLayer) layer.setStyle(hoverStyle);
+                        });
+                        layer.on('mouseout', () => resetLayerStyle(layer));
+                        layer.on('click', () => {
+                            if (layer === selectedLayer) {
+                                // clicking active ward again deselects it
+                                clearSelectedWard();
+                                removePostcodeMarker();
+                                setPostcodeResult('Enter a postcode to highlight your ward on the map.');
+                                clearFilter();
+                                filterByYear(activeYear);
+                                return;
+                            }
+                            removePostcodeMarker();
+                            setPostcodeResult(`Showing candidates for ${wardName}.`);
+                            selectWardLayer(layer, { scrollIntoView: true });
+                        });
+                    }
+                }).addTo(map);
+                map.fitBounds(wardLayer.getBounds());
+            });
+
+        let postcodeMappingsPromise = null;
+
+        function getPostcodeMappings() {
+            if (!postcodeMappingsPromise) {
+                postcodeMappingsPromise = fetch('/uploads/ward-data/postcode-ward.csv')
+                    .then(response => response.ok ? response.text() : null)
+                    .then(csv => {
+                        if (!csv) return null;
+
+                        const mappings = new Map();
+                        csv.split(/\r?\n/).slice(1).forEach(line => {
+                            const [postcode, ward] = line.split(',').map(value => value.trim().replace(/^"|"$/g, ''));
+                            if (postcode && ward) {
+                                mappings.set(postcode.replace(/\s+/g, '').toUpperCase(), ward);
+                            }
+                        });
+                        return mappings;
+                    });
+            }
+
+            return postcodeMappingsPromise;
+        }
+
+        function findLayerForWard(wardName) {
+            if (!wardLayer) return null;
+
+            const normalised = normaliseWard(wardName);
+            let match = null;
+            wardLayer.eachLayer(layer => {
+                const properties = layer.feature?.properties ?? {};
+                const name = properties.ward ?? properties.ward_name ?? properties.name ?? properties.code;
+                if (name && normaliseWard(name) === normalised) {
+                    match = layer;
+                }
+            });
+            return match;
+        }
+
+        mapClearButton.addEventListener('click', () => {
+            clearSelectedWard();
+            removePostcodeMarker();
+            setPostcodeResult('Enter a postcode to highlight your ward on the map.');
+            clearFilter();
+            filterByYear(activeYear);
+        });
+
+        // Ward map
+        let activeYear = null;
+
+        function filterByYear(year) {
+            activeYear = year;
+
+            if (headingYear) {
+                headingYear.textContent = year ? `— ${year}` : '';
+            }
+
+            document.querySelectorAll('.ward-section').forEach(section => {
+                const rows = section.querySelectorAll('.candidate-row');
+                let visible = 0;
+                rows.forEach(row => {
+                    const show = !year || row.dataset.year === String(year);
+                    row.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+                section.style.display = visible > 0 ? '' : 'none';
+            });
+        }
+
+        const defaultYear = @(selectedElection is not null ? selectedElection.Id.ToString() : "null");
+        filterByYear(defaultYear);
+
+        function normaliseWard(w) {
+            return w.trim().toLowerCase()
+                .replace(/\band\b/g, '&')
+                .replace(/\s+/g, ' ');
+        }
+
+        function resolveWard(apiWard) {
+            const n = normaliseWard(apiWard);
+            const allWards = [...new Set(
+                [...document.querySelectorAll('[data-ward]')].map(el => el.dataset.ward)
+            )];
+            return allWards.find(w => normaliseWard(w) === n) ?? apiWard;
+        }
+
+        function filterByWard(ward) {
+            const resolved = resolveWard(ward);
+            const n = normaliseWard(resolved);
+            let matched = 0;
+
+            document.querySelectorAll('.ward-section').forEach(section => {
+                const sectionMatches = normaliseWard(section.dataset.ward) === n;
+                let visibleRows = 0;
+
+                section.querySelectorAll('.candidate-row').forEach(row => {
+                    const show = sectionMatches && (!activeYear || row.dataset.year === String(activeYear));
+                    row.style.display = show ? '' : 'none';
+                    if (show) {
+                        visibleRows++;
+                        matched++;
+                    }
+                });
+
+                section.style.display = visibleRows > 0 ? '' : 'none';
+            });
+
+            postcodeClearButton.style.display = '';
+            return { matched, resolvedWard: resolved };
+        }
+
+        function clearFilter() {
+            document.querySelectorAll('[data-ward]').forEach(el => el.style.display = '');
+            postcodeInput.value = '';
+            postcodeClearButton.style.display = 'none';
+        }
+
+        async function lookupPostcode() {
+            const raw = postcodeInput.value.trim();
+
+            if (!raw) return;
+
+            const postcode = raw.replace(/\s+/g, '').toUpperCase();
+
+            postcodeButton.disabled = true;
+            postcodeButton.textContent = 'Searching…';
+            clearSelectedWard();
+            removePostcodeMarker();
+            filterByYear(activeYear);
+            setPostcodeResult('Searching for your ward…');
+
+            try {
+                const localMappings = await getPostcodeMappings();
+                const localWard = localMappings?.get(postcode);
+                if (localWard) {
+                    const matchedLayer = findLayerForWard(localWard);
+                    if (!matchedLayer) {
+                        setPostcodeResult(`The postcode data refers to ${localWard}, but that ward is not in the uploaded boundaries.`, 'warning');
+                        return;
+                    }
+
+                    selectWardLayer(matchedLayer, { scrollIntoView: true, fitBounds: true });
+                    const { matched, resolvedWard } = filterByWard(localWard);
+                    setPostcodeResult(
+                        matched === 0
+                            ? `We found ${resolvedWard}, but there are no published candidates for it yet.`
+                            : `Showing ${matched} candidate${matched !== 1 ? 's' : ''} for ${resolvedWard}.`,
+                        matched === 0 ? 'warning' : 'success');
+                    return;
+                }
+
+                const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`);
+                const json = await res.json();
+
+                if (json.status !== 200) {
+                    setPostcodeResult('Postcode not found. Please check and try again.', 'danger');
+                    return;
+                }
+
+                const latitude = json.result.latitude;
+                const longitude = json.result.longitude;
+
+                if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+                    setPostcodeResult('This postcode did not return a usable location.', 'danger');
+                    return;
+                }
+
+                const matchedLayer = findLayerForPoint(latitude, longitude);
+                if (!matchedLayer) {
+                    setPostcodeResult('We could not match that postcode to a ward.', 'warning');
+                    return;
+                }
+
+                clearSelectedWard();
+                removePostcodeMarker();
+                postcodeMarker = L.circleMarker([latitude, longitude], {
+                    radius: 8,
+                    color: '#1a4a1a',
+                    weight: 2,
+                    fillColor: '#2d6a2d',
+                    fillOpacity: 0.9
+                }).addTo(map);
+                postcodeMarker.bindTooltip('Postcode location', { permanent: false });
+
+                selectWardLayer(matchedLayer, { scrollIntoView: true, fitBounds: true });
+
+                const wardName = matchedLayer.feature?.properties?.ward ?? 'this ward';
+                const { matched, resolvedWard } = filterByWard(wardName);
+                if (matched === 0) {
+                    setPostcodeResult(`We found ${resolvedWard}, but there are no published candidates for it yet.`, 'warning');
+                } else {
+                    setPostcodeResult(`Showing ${matched} candidate${matched !== 1 ? 's' : ''} for ${resolvedWard}.`, 'success');
+                }
+
+            } catch {
+                setPostcodeResult('Could not look up postcode. Please try again.', 'danger');
+            } finally {
+                postcodeButton.disabled = false;
+                postcodeButton.textContent = 'Search';
+            }
+        }
+
+        postcodeButton.addEventListener('click', lookupPostcode);
+        postcodeClearButton.addEventListener('click', () => {
+            clearSelectedWard();
+            removePostcodeMarker();
+            setPostcodeResult('Enter a postcode to highlight your ward on the map.');
+            clearFilter();
+            filterByYear(activeYear);
+        });
+        postcodeInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') lookupPostcode();
+        });
+        }
+    </script>
+}

@@ -1,0 +1,21 @@
+#kc-content,
+#kc-content-wrapper,
+#kc-form,
+#kc-form-wrapper,
+#kc-register-form,
+.login-pf-page .card-pf,
+.pf-v5-c-login__main {
+    width: 100%;
+    max-width: 30rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#kc-content-wrapper {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+#kc-registration {
+    display: none;
+}

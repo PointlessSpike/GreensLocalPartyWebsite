@@ -1,0 +1,74 @@
+@model GreensLocalPartyWebsite.Models.NominationCentralDetails
+
+@{
+    ViewData["Title"] = "Central Nomination Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Central nomination details</h1>
+        <p class="text-muted mb-0">Reusable defaults for all candidates and elections.</p>
+    </div>
+    <a class="btn btn-secondary" asp-controller="Candidates" asp-action="AdminIndex">Back to candidates</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<div class="alert alert-info">
+Add election names, polling days, and nomination deadlines on the <a asp-controller="Elections" asp-action="Index">elections page</a>. Candidate-specific information—such as ballot-paper description, subscribers, party authorisation, and any different agent—belongs on that candidate’s organiser form.
+</div>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input asp-for="Id" type="hidden" />
+
+    <h2 class="h4">Party defaults</h2>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="PartyName" class="form-label"></label>
+            <input asp-for="PartyName" class="form-control" />
+            <div class="form-text">Used as the default party name. Individual candidate forms can use a different authorised ballot-paper description.</div>
+            <span asp-validation-for="PartyName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="LocalAuthority" class="form-label"></label>
+            <input asp-for="LocalAuthority" class="form-control" />
+            <span asp-validation-for="LocalAuthority" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DefaultPartyEmblemName" class="form-label"></label>
+        <input asp-for="DefaultPartyEmblemName" class="form-control" />
+        <div class="form-text">Used for every candidate. Enter the exact name published on the Electoral Commission register.</div>
+        <span asp-validation-for="DefaultPartyEmblemName" class="text-danger"></span>
+    </div>
+
+    <h2 class="h4 mt-4">Default election agent</h2>
+    <p class="text-muted">Leave these blank if candidates normally act as their own agent. Candidate forms can use or override these details.</p>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ElectionAgentName" class="form-label"></label>
+            <input asp-for="ElectionAgentName" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="ElectionAgentPhone" class="form-label"></label>
+            <input asp-for="ElectionAgentPhone" class="form-control" type="tel" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ElectionAgentAddress" class="form-label"></label>
+        <textarea asp-for="ElectionAgentAddress" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ElectionAgentOfficeAddress" class="form-label"></label>
+        <textarea asp-for="ElectionAgentOfficeAddress" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ElectionAgentEmail" class="form-label"></label>
+        <input asp-for="ElectionAgentEmail" class="form-control" type="email" />
+        <span asp-validation-for="ElectionAgentEmail" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Save central details</button>
+</form>

@@ -1,0 +1,9 @@
+﻿@if (ViewBag.SiteContent is GreensLocalPartyWebsite.Models.SiteContent content)
+{
+    <h1>@content.Title</h1>
+    @Html.Raw(content.BodyHtml)
+}
+else
+{
+    <h1>Volunteer</h1>
+}

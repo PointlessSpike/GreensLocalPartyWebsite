@@ -1,5 +1,69 @@
-@model HomePageModel
-@inject GreensLocalPartyWebsite.Services.SiteSettingsProvider SiteSettingsProvider
-@{ var siteSettings = await SiteSettingsProvider.GetAsync(); ViewData["Title"] = "Home"; }
-<section class="hero p-5 mb-5 rounded-3"><h1>Local action for a greener future</h1><p class="lead">@siteSettings.WebsiteDescription</p><a class="btn btn-light btn-lg" asp-action="GetInvolved">Get involved</a></section>
-<div class="row g-4"><section class="col-lg-7"><h2>Upcoming events</h2>@if (!Model.Events.Any()) { <p>No events are published yet. Check back soon.</p> } else { foreach (var item in Model.Events) { <article class="card mb-3"><div class="card-body"><h3 class="h5">@item.Title</h3><p class="text-muted">@item.StartsAt.ToLocalTime().ToString("dddd d MMMM yyyy, HH:mm") @if (!string.IsNullOrWhiteSpace(item.Location)) { <text> · @item.Location</text> }</p><p>@item.Description</p></div></article> } }</section><section class="col-lg-5"><h2>Latest news</h2>@if (!Model.News.Any()) { <p>No news has been published yet.</p> } else { foreach (var item in Model.News) { <article class="mb-4"><h3 class="h5">@item.Title</h3><p class="small text-muted">@item.PublishedAt.ToLocalTime().ToString("d MMMM yyyy")</p><p>@item.Body</p></article> } }</section></div>
+﻿@using GreensLocalPartyWebsite.Helpers
+@model HomeViewModel
+
+@if (ViewBag.SiteContent is GreensLocalPartyWebsite.Models.SiteContent content &&
+     !string.IsNullOrWhiteSpace(content.BodyHtml))
+{
+    <section class="mb-4">
+        <h1>@content.Title</h1>
+        @Html.Raw(content.BodyHtml)
+    </section>
+}
+
+<h2>Upcoming Events</h2>
+<div class="home-item">
+    @foreach (var item in Model.Events.OrderBy(e => e.BookedFor).Where(e => e.BookedFor > DateTime.Now))
+    {
+        <div class="event" onclick="window.location = '@Url.Action("Details", "Events", new { ID = @item.ID })'">
+            @if (item.Image?.Length > 0)
+            {
+                <div class="image-container">
+                    <img src="data:@item.ImageType;base64,@Convert.ToBase64String(item.Image)">
+                </div>
+            }
+            <div class="row title-row">
+                @{
+                    string displayDate = item.BookedFor.ToDisplayDate();
+                }
+                @Html.DisplayFor(modelItem => item.Title) on @Html.DisplayFor(modelItem => displayDate)
+            </div>
+            <div class="row description-row">
+                @Html.DisplayFor(model => item.ShortDescription)
+            </div>
+        </div>
+    }
+</div>
+@if (Model.Events.OrderByDescending(e => e.BookedFor).Where(e => e.BookedFor > DateTime.Now).Count() == 0)
+{
+    <p>There are no upcoming events.</p>
+}
+<h2 style="margin-top: 20px;">Recent News</h2>
+<div>
+    @foreach (var item in Model.News.OrderByDescending(e => e.CreatedOn).Where(e => e.CreatedOn > DateTime.Now.AddMonths(-1)))
+    {
+        <div class="event" onclick="window.location = '@Url.Action("Details", "News", new { ID = @item.ID })'">
+            @if (item.ImageUrl?.Length > 0)
+            {
+                <div class="image-container">
+                    <img src="@(item.CoverImageUrl ?? item.ImageUrl ?? "img/news.jpg")"
+                         alt="@item.Title"
+                         loading="lazy" />
+                </div>
+            }
+            <div class="row title-row">
+                @{
+                    string displayDate = item.CreatedOn.ToDisplayDate();
+                }
+                @Html.DisplayFor(modelItem => item.Title) on @Html.DisplayFor(modelItem => displayDate)
+            </div>
+            <div class="row description-row">
+                @Html.DisplayFor(model => item.ShortDescription)
+            </div>
+        </div>
+    }
+    @if (Model.News.OrderByDescending(e => e.CreatedOn).Where(e => e.CreatedOn > DateTime.Now.AddMonths(-1)).Count() == 0)
+    {
+        <p>No news has been posted recently.</p>
+    }
+</div>
+<br />

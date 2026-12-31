@@ -1,0 +1,19 @@
+ElectorName,RegisterNumber,AddressLine1,Address,StreetName,Postcode,PollingDistrictCode,Marked
+Amira Khan,EA-101,4,4 Countess Way,Countess Way,MK10 7HN,EA,Yes
+Daniel Khan,EA-102,4,4 Countess Way,Countess Way,MK10 7HN,EA,No
+Margaret Doyle,EA-103,8,8 Countess Way,Countess Way,MK10 7HN,EA,Yes
+Lewis Doyle,EA-104,8,8 Countess Way,Countess Way,MK10 7HN,EA,No
+Priya Shah,EA-105,12,12 Fen Street,Fen Street,MK10 7HQ,EA,No
+Noah Shah,EA-106,12,12 Fen Street,Fen Street,MK10 7HQ,EA,Yes
+Ivy Patterson,EB-201,15,15 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,No
+Harvey Patterson,EB-202,15,15 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,No
+Sophie Green,EB-203,21,21 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,Yes
+Thomas Green,EB-204,21,21 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,Yes
+Eleanor Finch,EB-205,27,27 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,No
+Arthur Finch,EB-206,27,27 Tanfield Lane,Tanfield Lane,MK10 9NJ,EB,Marked
+Mina Rahman,EC-301,2,2 Cranfield Road,Cranfield Road,MK16 0HB,EC,Yes
+Owen Rahman,EC-302,2,2 Cranfield Road,Cranfield Road,MK16 0HB,EC,No
+Grace Taylor,EC-303,6,6 Cranfield Road,Cranfield Road,MK16 0HB,EC,Marked
+Henry Taylor,EC-304,6,6 Cranfield Road,Cranfield Road,MK16 0HB,EC,No
+Fatima Ali,EC-305,10,10 Cranfield Road,Cranfield Road,MK16 0HB,EC,Yes
+Zac Ali,EC-306,10,10 Cranfield Road,Cranfield Road,MK16 0HB,EC,No

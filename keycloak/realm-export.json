@@ -1,0 +1,80 @@
+{
+  "realm": "local-party",
+  "enabled": true,
+  "displayName": "Local Party",
+  "registrationAllowed": true,
+  "verifyEmail": true,
+  "smtpServer": {
+    "host": "${SMTP_HOST}",
+    "port": "${SMTP_PORT}",
+    "from": "${SMTP_FROM}",
+    "fromDisplayName": "${SMTP_FROM_DISPLAY_NAME}",
+    "replyTo": "${SMTP_REPLY_TO}",
+    "user": "${SMTP_USER}",
+    "password": "${SMTP_PASSWORD}",
+    "starttls": "${SMTP_STARTTLS}",
+    "ssl": "${SMTP_SSL}",
+    "auth": "${SMTP_AUTH}"
+  },
+  "loginTheme": "local-party",
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "clientId": "greens-local-party",
+      "name": "Local Party Website",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "configure-in-environment",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/signin-oidc",
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ],
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "Admin",
+        "description": "Website administrator"
+      },
+      {
+        "name": "Member",
+        "description": "Registered local party member"
+      },
+      {
+        "name": "Candidate",
+        "description": "Candidate registered on the website"
+      },
+      {
+        "name": "CandidateSelectionTeam",
+        "description": "Candidate selection team member"
+      }
+    ]
+  },
+  "defaultRoles": [
+    "Member"
+  ]
+}

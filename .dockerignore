@@ -1,6 +1,8 @@
-**/bin/
-**/obj/
-data/
-storage/
-.git/
-.env
+bin/
+obj/
+.vs/
+.vscode/
+appsettings.Development.json
+secrets/
+*.user
+*.suo

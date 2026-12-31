@@ -1,0 +1,225 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+
+@{
+    ViewData["Title"] = "Add Candidate";
+}
+
+<h1>Add Candidate</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="UserId" class="control-label">Member</label>
+                <select asp-for="UserId" asp-items="ViewBag.Members" class="form-control">
+                    <option value="">-- Select a member --</option>
+                </select>
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Ward" class="control-label"></label>
+                <select asp-for="Ward" class="form-control">
+                    <option value="">-- Select a ward --</option>
+                    <option>Bletchley Park &amp; Fenny Stratford</option>
+                    <option>Bletchley South</option>
+                    <option>Bletchley West</option>
+                    <option>Bradwell</option>
+                    <option>Broughton &amp; Moulsoe</option>
+                    <option>Campbell Park &amp; Willen</option>
+                    <option>Central Milton Keynes</option>
+                    <option>Danesborough</option>
+                    <option>Furzton</option>
+                    <option>Great Linford</option>
+                    <option>Hanslope</option>
+                    <option>New Bradwell</option>
+                    <option>Newport Pagnell</option>
+                    <option>Olney &amp; Rural</option>
+                    <option>Ouzel Valley</option>
+                    <option>Stony Stratford</option>
+                    <option>Tattenhoe</option>
+                    <option>Walton</option>
+                    <option>Watling</option>
+                    <option>Wolverton</option>
+                    <option>Woughton &amp; Fishermead</option>
+                </select>
+                <span asp-validation-for="Ward" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Constituency" class="control-label"></label>
+                <input asp-for="Constituency" class="form-control" />
+                <span asp-validation-for="Constituency" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ElectionId" class="control-label"></label>
+                <select asp-for="ElectionId" asp-items="ViewBag.ElectionId" class="form-control">
+                    <option value="">No shared election selected</option>
+                </select>
+                <span asp-validation-for="ElectionId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group" data-home-ward-lookup>
+                <label class="control-label">Find Home Ward from your postcode</label>
+                <div class="input-group mb-2">
+                    <input type="text" class="form-control" data-home-ward-postcode placeholder="e.g. MK9 3HQ" autocomplete="postal-code" />
+                    <button type="button" class="btn btn-outline-secondary" data-home-ward-lookup-button>Look up</button>
+                </div>
+                <div class="form-text mb-2" data-home-ward-lookup-result>Enter a postcode to fill the Home Ward field automatically.</div>
+
+                <label asp-for="HomeWard" class="control-label"></label>
+                <select asp-for="HomeWard" class="form-control" data-home-ward-select>
+                    <option value="">-- Select a ward --</option>
+                    <option>Bletchley Park &amp; Fenny Stratford</option>
+                    <option>Bletchley South</option>
+                    <option>Bletchley West</option>
+                    <option>Bradwell</option>
+                    <option>Broughton &amp; Moulsoe</option>
+                    <option>Campbell Park &amp; Willen</option>
+                    <option>Central Milton Keynes</option>
+                    <option>Danesborough</option>
+                    <option>Furzton</option>
+                    <option>Great Linford</option>
+                    <option>Hanslope</option>
+                    <option>New Bradwell</option>
+                    <option>Newport Pagnell</option>
+                    <option>Olney &amp; Rural</option>
+                    <option>Ouzel Valley</option>
+                    <option>Stony Stratford</option>
+                    <option>Tattenhoe</option>
+                    <option>Walton</option>
+                    <option>Watling</option>
+                    <option>Wolverton</option>
+                    <option>Woughton &amp; Fishermead</option>
+                </select>
+                <span asp-validation-for="HomeWard" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Phone" class="control-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Address" class="control-label"></label>
+                <textarea asp-for="Address" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ReasonForStanding" class="control-label"></label>
+                <textarea asp-for="ReasonForStanding" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="ReasonForStanding" class="text-danger"></span>
+                <p class="text-muted small mb-0">Internal only. This is not shown on the public candidate profile.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhotoFile" class="control-label">Photo</label>
+                <input type="file" asp-for="PhotoFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="AllowMembersToViewEmail" class="form-check-input" />
+                    <label asp-for="AllowMembersToViewEmail" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="AllowMembersToViewPhone" class="form-check-input" />
+                    <label asp-for="AllowMembersToViewPhone" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="AllowMembersToViewAddress" class="form-check-input" />
+                    <label asp-for="AllowMembersToViewAddress" class="form-check-label"></label>
+                </div>
+                <p class="text-muted small mb-0">If unticked, each unticked field remains visible only to the candidate selection team.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bluesky" class="control-label"></label>
+                <input asp-for="Bluesky" class="form-control" placeholder="handle (e.g. yourname.bsky.social)" />
+                <span asp-validation-for="Bluesky" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Mastodon" class="control-label"></label>
+                <input asp-for="Mastodon" class="form-control" placeholder="full profile URL (e.g. https://mastodon.social/&#64;yourname)" />
+                <span asp-validation-for="Mastodon" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Instagram" class="control-label"></label>
+                <input asp-for="Instagram" class="form-control" placeholder="e.g. yourname" />
+                <span asp-validation-for="Instagram" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Facebook" class="control-label"></label>
+                <input asp-for="Facebook" class="form-control" placeholder="profile name or full URL" />
+                <span asp-validation-for="Facebook" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bio" class="control-label"></label>
+                <div class="edit-textarea">
+                    <textarea id="bioEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="Bio" name="Bio" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CampaignPriorities" class="control-label"></label>
+                <div class="edit-textarea">
+                    <textarea id="prioritiesEditor" class="form-control edit-textarea"></textarea>
+                </div>
+                <input type="hidden" id="CampaignPriorities" name="CampaignPriorities" />
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a class="btn btn-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/home-ward-postcode-lookup.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            $('#bioEditor').trumbowyg();
+            $('#prioritiesEditor').trumbowyg();
+
+            $('form').submit(function () {
+                $('#Bio').val($('#bioEditor').trumbowyg('html'));
+                $('#CampaignPriorities').val($('#prioritiesEditor').trumbowyg('html'));
+            });
+        });
+    </script>
+}

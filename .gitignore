@@ -1,6 +1,6 @@
+.env
 bin/
 obj/
 data/
 storage/
-.env
-*.user
+data-protection-keys/

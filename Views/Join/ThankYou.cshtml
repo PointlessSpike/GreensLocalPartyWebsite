@@ -1,0 +1,10 @@
+@{
+    var partyName = Configuration["Party:Name"] ?? "Green Party";
+    ViewData["Title"] = "Thank You!";
+}
+
+<div style="margin-top: 40px; text-align: center;">
+    <h1>Thank you for signing up!</h1>
+    <p class="lead">Welcome to @partyName.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to Home</a>
+</div>

@@ -1,0 +1,50 @@
+@model GreensLocalPartyWebsite.Models.Election
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Milton Keynes City Council election 2027" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ElectionType" class="form-label"></label>
+        <select asp-for="ElectionType" class="form-select">
+            <option>Local government election</option>
+            <option>Parliamentary election</option>
+            <option>Other election</option>
+            @if (!string.IsNullOrWhiteSpace(Model.ElectionType) &&
+                 Model.ElectionType != "Local government election" &&
+                 Model.ElectionType != "Parliamentary election" &&
+                 Model.ElectionType != "Other election")
+            {
+                <option value="@Model.ElectionType">@Model.ElectionType</option>
+            }
+        </select>
+        <span asp-validation-for="ElectionType" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="LocalAuthority" class="form-label"></label>
+        <input asp-for="LocalAuthority" class="form-control" />
+        <span asp-validation-for="LocalAuthority" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="PollingDay" class="form-label"></label>
+        <input asp-for="PollingDay" type="text" class="form-control" inputmode="numeric"
+               placeholder="dd/MM/yyyy" data-uk-date-picker />
+        <span asp-validation-for="PollingDay" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="NominationDeadline" class="form-label"></label>
+        <input asp-for="NominationDeadline" type="text" class="form-control" inputmode="numeric"
+               placeholder="dd/MM/yyyy" data-uk-date-picker />
+        <span asp-validation-for="NominationDeadline" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsCurrent" class="form-check-input" />
+    <label asp-for="IsCurrent" class="form-check-label"></label>
+    <div class="form-text">Only one election can be marked current. It is used as the default in candidate administration.</div>
+</div>

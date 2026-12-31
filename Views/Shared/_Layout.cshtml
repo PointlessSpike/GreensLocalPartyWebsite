@@ -1,7 +1,79 @@
-@using GreensLocalPartyWebsite.Services
-@inject SiteSettingsProvider SiteSettingsProvider
+@inject IConfiguration Configuration
 @{
-    var siteSettings = await SiteSettingsProvider.GetAsync();
-    var pageTitle = ViewData["Title"] as string;
+    var partyName = Configuration["Party:Name"] ?? "Green Party";
+    var shortName = Configuration["Party:ShortName"] ?? partyName;
+    var primaryColour = Configuration["Party:PrimaryColour"] ?? "#00643b";
+    var secondaryColour = Configuration["Party:SecondaryColour"] ?? primaryColour;
 }
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>@pageTitle - @siteSettings.PartyName</title><style>:root { --party-green: @siteSettings.PrimaryColour; --party-dark: @siteSettings.SecondaryColour; }</style><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/><link rel="stylesheet" href="~/css/site.css"/></head><body><header class="site-header"><nav class="navbar navbar-expand-lg navbar-dark container"><a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">@if (!string.IsNullOrWhiteSpace(siteSettings.LogoPath)) { <img src="@siteSettings.LogoPath" alt="" class="site-logo" /> } @siteSettings.ShortName</a><button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button><div id="nav" class="collapse navbar-collapse"><ul class="navbar-nav ms-auto align-items-lg-center"><li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">About</a></li><li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index">Events</a></li><li class="nav-item"><a class="nav-link" asp-controller="News" asp-action="Index">News</a></li><li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="GetInvolved">Get involved</a></li><li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a></li>@if (User.IsInRole("Admin")) { <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a></li> } else if (!siteSettings.IsConfigured) { <li class="nav-item"><a class="nav-link" asp-controller="Setup" asp-action="Index">Set up site</a></li> }@if (User.Identity?.IsAuthenticated == true) { <li class="nav-item"><form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline"><button class="nav-link btn btn-link" type="submit">Sign out</button></form></li> } else { <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Sign in</a></li>}</ul></div></nav></header><main class="container py-4">@RenderBody()</main><footer class="site-footer"><div class="container small">@siteSettings.PartyName. <a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="~/img/greens-logo.png" type="image/x-icon" />
+    <title>@ViewData["Title"] - @partyName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/ui/trumbowyg.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>:root { --party-primary: @primaryColour; --party-secondary: @secondaryColour; }</style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header id="masthead">
+        <nav class="container navbar navbar-expand-sm navbar-green navbar-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <img id="green-logo" src="~/img/greens-logo.png" alt="@shortName" />
+                    <span class="visually-hidden">@shortName</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav flex-wrap">
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Events" asp-action="Index">Events</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="News" asp-action="Index">News</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Reports" asp-action="Index">Reports</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Candidates" asp-action="Index">Candidates</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Policies">Policies</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Committee">Committee</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Volunteer">Volunteer</a></li>
+                        <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Home" asp-action="Donate">Donate</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-customlight" asp-controller="SiteContent" asp-action="Index">Site content</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Account" asp-action="Logout">Log out</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-customlight" asp-controller="Account" asp-action="Login">Log in</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <footer class="border-top footer text-muted">
+        <div class="container" style="white-space: normal; line-height: normal">
+            @partyName. <a href="/sitemap.xml" style="margin-left: 10px">Sitemap</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/trumbowyg.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/uk-date-picker.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

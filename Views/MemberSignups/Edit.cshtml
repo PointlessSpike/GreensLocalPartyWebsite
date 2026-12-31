@@ -1,0 +1,32 @@
+@model GreensLocalPartyWebsite.Areas.Identity.Data.GreensLocalPartyWebsiteUser
+
+@{
+    ViewData["Title"] = "Edit Member";
+}
+
+<h1>Edit Member</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="form-group mb-3">
+                <label class="control-label">Name</label>
+                <input name="name" value="@Model.Name" class="form-control" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Email</label>
+                <input value="@Model.Email" class="form-control" disabled />
+                <small class="text-muted">Email cannot be changed here.</small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

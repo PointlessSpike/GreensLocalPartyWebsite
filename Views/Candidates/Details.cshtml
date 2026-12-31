@@ -1,0 +1,196 @@
+@model GreensLocalPartyWebsite.Models.Candidate
+@using GreensLocalPartyWebsite.Models
+
+@{
+    ViewData["Title"] = Model.Name;
+    var results = (List<ElectionResult>)ViewBag.ElectionResults;
+    var contactForm = ViewBag.ContactForm as CandidateContactForm ?? new CandidateContactForm { CandidateId = Model.ID };
+    bool isOwner = (bool)ViewBag.IsOwner;
+    bool isAdminOrOwner = User.Identity?.IsAuthenticated == true && (User.IsInRole("Admin") || isOwner);
+    bool canViewRestrictedEmail = (bool)ViewBag.CanViewRestrictedEmail;
+    bool canViewRestrictedPhone = (bool)ViewBag.CanViewRestrictedPhone;
+    bool canViewRestrictedAddress = (bool)ViewBag.CanViewRestrictedAddress;
+    bool canViewCandidateSelectionInfo = (bool)ViewBag.CanViewCandidateSelectionInfo;
+    bool showRestrictedEmail = !string.IsNullOrEmpty(Model.Email) && canViewRestrictedEmail;
+    bool showRestrictedPhone = !string.IsNullOrEmpty(Model.Phone) && !Model.ShowPhone && canViewRestrictedPhone;
+    bool showRestrictedAddress = !string.IsNullOrEmpty(Model.Address) && !Model.ShowAddress && canViewRestrictedAddress;
+    bool isParliamentaryElection = Model.Election?.IsParliamentary == true;
+}
+
+<div class="container" style="margin-top: 20px;">
+    <div class="row">
+        <div class="col-md-4">
+            @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+            {
+                <img src="@Model.PhotoUrl" alt="@Model.Name" class="img-fluid rounded" style="width:100%; margin-bottom:15px;" />
+            }
+            <dl>
+                <dt>@(isParliamentaryElection ? "Constituency" : "Ward")</dt>
+                <dd>@(isParliamentaryElection ? Model.Constituency : Model.Ward)</dd>
+                <dt>Election</dt>
+                <dd>@(Model.Election?.Name ?? "Not assigned")</dd>
+                @if (!string.IsNullOrEmpty(Model.Phone) && Model.ShowPhone)
+                {
+                    <dt>Phone</dt>
+                    <dd>@Model.Phone</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Address) && Model.ShowAddress)
+                {
+                    <dt>Address</dt>
+                    <dd style="white-space: pre-line;">@Model.Address</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Bluesky))
+                {
+                    <dt>Bluesky</dt>
+                    <dd><a href="https://bsky.app/profile/&#64;@Model.Bluesky" target="_blank">&#64;@Model.Bluesky</a></dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Mastodon))
+                {
+                    <dt>Mastodon</dt>
+                    <dd><a href="@Model.Mastodon" target="_blank">@Model.Mastodon</a></dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Instagram))
+                {
+                    <dt>Instagram</dt>
+                    <dd><a href="https://instagram.com/&#64;@Model.Instagram" target="_blank">&#64;@Model.Instagram</a></dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Facebook))
+                {
+                    <dt>Facebook</dt>
+                    <dd>
+                        @if (Model.Facebook.StartsWith("http"))
+                        {
+                            <a href="@Model.Facebook" target="_blank">@Model.Facebook</a>
+                        }
+                        else
+                        {
+                            <a href="https://facebook.com/&#64;@Model.Facebook" target="_blank">@Model.Facebook</a>
+                        }
+                    </dd>
+                }
+            </dl>
+            <a class="btn btn-success" asp-controller="Home" asp-action="Volunteer">Support @Model.Name</a>
+            @if (User.Identity!.IsAuthenticated)
+            {
+                <div style="margin-top: 10px;">
+                    @if (isAdminOrOwner)
+                    {
+                        <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.ID">Edit</a>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-secondary btn-sm" asp-controller="ElectionResults" asp-action="Create" asp-route-candidateId="@Model.ID">Add Result</a>
+                    }
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger mt-2">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success mt-2">@TempData["Success"]</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <partial name="_CandidateContactForm" model="contactForm" />
+            }
+            @if (showRestrictedEmail || showRestrictedPhone || showRestrictedAddress)
+            {
+                <div class="card mt-3">
+                    <div class="card-header fw-semibold">Internal Contact Details</div>
+                    <div class="card-body">
+                        <p class="text-muted small">This section shows the internal contact fields you have permission to view.</p>
+                        <dl class="mb-0">
+                            @if (showRestrictedEmail)
+                            {
+                                <dt>Email</dt>
+                                <dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                            }
+                            @if (showRestrictedPhone)
+                            {
+                                <dt>Phone</dt>
+                                <dd>@Model.Phone</dd>
+                            }
+                            @if (showRestrictedAddress)
+                            {
+                                <dt>Address</dt>
+                                <dd style="white-space: pre-line;">@Model.Address</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+            }
+            @if (canViewCandidateSelectionInfo && !string.IsNullOrWhiteSpace(Model.ReasonForStanding))
+            {
+                <div class="card mt-3">
+                    <div class="card-header fw-semibold">Candidate Selection Notes</div>
+                    <div class="card-body">
+                        <dl class="mb-0">
+                            <dt>@Html.DisplayNameFor(model => model.ReasonForStanding)</dt>
+                            <dd class="mb-0" style="white-space: pre-line;">@Model.ReasonForStanding</dd>
+                        </dl>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <h1>@Model.Name</h1>
+            @if (!string.IsNullOrEmpty(Model.Bio))
+            {
+                <h4>About</h4>
+                <div>@Html.Raw(Model.Bio)</div>
+            }
+            @if (!string.IsNullOrEmpty(Model.CampaignPriorities))
+            {
+                <h4 style="margin-top: 20px;">Campaign Priorities</h4>
+                <div>@Html.Raw(Model.CampaignPriorities)</div>
+            }
+
+            @if (results.Any())
+            {
+                <h4 style="margin-top: 30px;">Election Results</h4>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Ward</th>
+                            <th>Position</th>
+                            <th>Votes</th>
+                            <th>Share</th>
+                            @if (User.IsInRole("Admin")) { <th></th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in results)
+                        {
+                            double share = r.TotalVotesCast > 0 ? (double)r.VotesReceived / r.TotalVotesCast * 100 : 0;
+                            <tr>
+                                <td>@(r.Election?.Name ?? "Not assigned")</td>
+                                <td>@r.Ward</td>
+                                <td>@r.Position</td>
+                                <td>@r.VotesReceived.ToString("N0") / @r.TotalVotesCast.ToString("N0")</td>
+                                <td>@share.ToString("F1")%</td>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <td>
+                                        <a asp-controller="ElectionResults" asp-action="Edit" asp-route-id="@r.ID">Edit</a> |
+                                        <a asp-controller="ElectionResults" asp-action="Delete" asp-route-id="@r.ID">Delete</a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div style="margin-top: 20px;">
+        <a class="btn btn-secondary" asp-action="Index">Back to Candidates</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

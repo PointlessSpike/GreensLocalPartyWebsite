@@ -1,0 +1,42 @@
+@model GreensLocalPartyWebsite.Models.SiteContent
+
+@{
+    ViewData["Title"] = $"Edit {Model.Title}";
+}
+
+<h1>Edit @Model.Title</h1>
+<p class="text-muted">This content is stored in the local database and survives application updates.</p>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Key" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BodyHtml" class="form-label">Content</label>
+        <textarea asp-for="BodyHtml" id="bodyEditor" class="form-control" rows="12"></textarea>
+        <span asp-validation-for="BodyHtml" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsPublished" class="form-check-input" />
+        <label asp-for="IsPublished" class="form-check-label">Published</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#bodyEditor').trumbowyg();
+        });
+    </script>
+}

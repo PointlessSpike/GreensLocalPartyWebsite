@@ -1,3 +1,0 @@
-{$PARTY_HOST} {
-    reverse_proxy web:8080
-}

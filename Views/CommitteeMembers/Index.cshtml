@@ -1,0 +1,57 @@
+@model IEnumerable<GreensLocalPartyWebsite.Models.CommitteeMember>
+
+@{
+    ViewData["Title"] = "Committee Members";
+}
+
+<h1>Committee Members</h1>
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Add Member</a></p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Linked User</th>
+            <th>Roles</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.SortOrder</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(m.PhotoUrl))
+                    {
+                        <img src="@m.PhotoUrl" alt="@m.Name" style="width:50px; height:50px; object-fit:cover; border-radius:50%;" />
+                    }
+                </td>
+                <td>@m.Name</td>
+                <td>@(m.LinkedUser?.Name ?? m.LinkedUser?.Email ?? "—")</td>
+                <td>
+                    @foreach (var role in m.RoleList)
+                    {
+                        <div>@role</div>
+                    }
+                </td>
+                <td>@(m.IsActive ? "Yes" : "No")</td>
+                <td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@m.ID">Edit</a>
+                        <span>|</span>
+                        <a asp-action="Delete" asp-route-id="@m.ID">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

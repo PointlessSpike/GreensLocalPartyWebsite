@@ -1,0 +1,61 @@
+@model GreensLocalPartyWebsite.Models.CommitteeMember
+
+@{
+    ViewData["Title"] = "Add Committee Member";
+}
+
+<h1>Add Committee Member</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="UserId" class="control-label"></label>
+                <select asp-for="UserId" asp-items="ViewBag.Users" class="form-control">
+                    <option value="">-- No linked user --</option>
+                </select>
+                <small class="form-text text-muted">Optional. Link this committee entry to a site user so logged-in visitors can see their internal site roles.</small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Roles" class="control-label"></label>
+                <textarea asp-for="Roles" class="form-control" rows="4" placeholder="Enter one role per line"></textarea>
+                <small class="form-text text-muted">Enter one role per line (e.g. Chair, Treasurer).</small>
+                <span asp-validation-for="Roles" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhotoFile" class="control-label">Photo</label>
+                <input type="file" asp-for="PhotoFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SortOrder" class="control-label"></label>
+                <input asp-for="SortOrder" class="form-control" />
+                <small class="form-text text-muted">Lower numbers appear first. Use 0, 10, 20… to leave room for reordering.</small>
+                <span asp-validation-for="SortOrder" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a class="btn btn-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
