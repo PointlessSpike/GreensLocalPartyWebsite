@@ -21,6 +21,10 @@
    ```bash
    docker compose up -d --build
    ```
+If the above isn't recognised, run:
+```bash
+sudo apt install docker-compose-v2
+```
 
 The first startup imports the `local-party` Keycloak realm and creates the
 configured bootstrap admin account. Sign in at
