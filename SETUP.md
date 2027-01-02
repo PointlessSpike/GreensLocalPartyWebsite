@@ -1,5 +1,18 @@
 # Local setup
 
+## Download the repository
+
+Install Git if it is not already installed, then clone the repository and
+change into its directory:
+
+```bash
+git clone https://github.com/PointlessSpike/GreensLocalPartyWebsite.git
+cd GreensLocalPartyWebsite
+```
+
+Run the remaining commands in this directory. If you downloaded the repository
+as a ZIP file instead, extract it and change into the extracted directory.
+
 1. Copy the example configuration:
 
    ```bash
