@@ -27,6 +27,13 @@ sudo apt install docker-compose-v2
 ```
 Then run the command again.
 
+If you see "permission denied while trying to connect to the Docker daemon socket" run:
+```bash
+sudo usermod -aG docker "$USER"
+newgrp docker
+```
+Then re-run.
+
 The first startup imports the `local-party` Keycloak realm and creates the
 configured bootstrap admin account. Sign in at
 `http://localhost:8081/admin` with those credentials, then create a new user
