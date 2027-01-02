@@ -25,6 +25,7 @@ If the above isn't recognised, run:
 ```bash
 sudo apt install docker-compose-v2
 ```
+Then run the command again.
 
 The first startup imports the `local-party` Keycloak realm and creates the
 configured bootstrap admin account. Sign in at
