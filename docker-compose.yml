@@ -1,5 +1,6 @@
 services:
   website:
+    restart: unless-stopped
     build:
       context: .
     ports:
@@ -26,6 +27,7 @@ services:
         condition: service_healthy
 
   keycloak:
+    restart: unless-stopped
     image: quay.io/keycloak/keycloak:26.0
     command: start-dev --import-realm
     ports:
